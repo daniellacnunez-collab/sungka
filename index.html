@@ -1,0 +1,3193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sungka — Traditional Filipino Mancala</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --wood-dark: #2a1208;
+      --wood-mid: #4e220f;
+      --wood-light: #7c3818;
+      --wood-highlight: #a85226;
+      --brass: #d4a345;
+      --brass-bright: #f4cf76;
+      --cream: #fbf4e4;
+      --shell-base: #f7efe0;
+      --shell-shade: #d5be98;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #180c07;
+      color: var(--cream);
+      min-height: 100vh;
+      overflow-x: hidden;
+      /* Subtle woven banig (Filipino mat) background pattern */
+      background-image:
+        radial-gradient(circle at 50% 35%, rgba(180, 105, 45, 0.16), transparent 68%),
+        repeating-linear-gradient(45deg, rgba(212, 163, 69, 0.03) 0px, rgba(212, 163, 69, 0.03) 8px, transparent 8px, transparent 16px),
+        repeating-linear-gradient(-45deg, rgba(124, 56, 24, 0.05) 0px, rgba(124, 56, 24, 0.05) 8px, transparent 8px, transparent 16px);
+    }
+
+    .font-heritage {
+      font-family: 'Cinzel', serif;
+    }
+
+    /* Carved Boat-Shaped Sungkahan Board */
+    .sungkahan-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      filter: drop-shadow(0 26px 38px rgba(0, 0, 0, 0.78));
+    }
+
+    .sungkahan-board {
+      position: relative;
+      width: 100%;
+      background:
+        radial-gradient(ellipse at 50% 25%, rgba(210, 120, 56, 0.28) 0%, transparent 65%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(32, 11, 4, 0.18) 0px,
+          rgba(95, 42, 18, 0.12) 14px,
+          rgba(48, 18, 7, 0.22) 29px,
+          rgba(128, 60, 26, 0.1) 47px
+        ),
+        linear-gradient(180deg, #6d3014 0%, #4b1f0c 48%, #2e1106 100%);
+      border-radius: 130px / 50%;
+      border: 3px solid #9e5828;
+      box-shadow:
+        inset 0 4px 12px rgba(255, 204, 145, 0.28),
+        inset 0 -10px 22px rgba(15, 5, 1, 0.85),
+        0 0 0 2px #260d04;
+      padding: 1.4rem 2.2rem;
+    }
+
+    @media (max-width: 768px) {
+      .sungkahan-board {
+        border-radius: 44px;
+        padding: 1rem 0.75rem;
+      }
+    }
+
+    /* Inner Brass Inlay Rim */
+    .board-inlay-rim {
+      position: absolute;
+      inset: 10px;
+      border-radius: 120px / 48%;
+      border: 1.5px solid rgba(212, 163, 69, 0.35);
+      pointer-events: none;
+    }
+
+    @media (max-width: 768px) {
+      .board-inlay-rim {
+        inset: 6px;
+        border-radius: 38px;
+      }
+    }
+
+    /* Recessed Pits: Bahay (Houses) and Ulo (Heads) */
+    .pit-ulo {
+      position: relative;
+      background: radial-gradient(circle at 50% 60%, #1d0a04 0%, #2d1106 68%, #471d0b 100%);
+      border-radius: 999px;
+      box-shadow:
+        inset 0 10px 20px rgba(0, 0, 0, 0.92),
+        inset 0 -3px 8px rgba(212, 145, 78, 0.22),
+        0 2px 4px rgba(255, 200, 140, 0.15);
+      border: 2px solid rgba(158, 88, 40, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .pit-bahay {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 62%, #190803 0%, #2b1006 68%, #491d0b 100%);
+      box-shadow:
+        inset 0 8px 15px rgba(0, 0, 0, 0.92),
+        inset 0 -2px 6px rgba(212, 145, 78, 0.2),
+        0 2px 3px rgba(255, 200, 140, 0.12);
+      border: 2px solid rgba(158, 88, 40, 0.38);
+      transition: transform 0.18s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    /* Playable Hover & Active States */
+    .pit-playable {
+      cursor: pointer;
+      border-color: rgba(244, 207, 118, 0.72);
+      box-shadow:
+        inset 0 8px 15px rgba(0, 0, 0, 0.88),
+        0 0 14px rgba(244, 207, 118, 0.28);
+    }
+
+    .pit-playable:hover {
+      transform: translateY(-2px) scale(1.04);
+      border-color: #f4cf76;
+      box-shadow:
+        inset 0 8px 15px rgba(0, 0, 0, 0.85),
+        0 0 20px rgba(244, 207, 118, 0.55);
+    }
+
+    .pit-playable:active {
+      transform: scale(0.98);
+    }
+
+    /* Preview Path Target */
+    .pit-preview-target {
+      border-color: #38bdf8 !important;
+      box-shadow:
+        inset 0 8px 15px rgba(0, 0, 0, 0.85),
+        0 0 18px rgba(56, 189, 248, 0.65) !important;
+    }
+
+    .pit-preview-step {
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    /* Active Sowing Hand Glow */
+    .pit-active-p1 {
+      border-color: #fbbf24 !important;
+      box-shadow:
+        inset 0 6px 14px rgba(0, 0, 0, 0.82),
+        0 0 24px rgba(251, 191, 36, 0.85) !important;
+      transform: scale(1.05);
+    }
+
+    .pit-active-p2 {
+      border-color: #fb7185 !important;
+      box-shadow:
+        inset 0 6px 14px rgba(0, 0, 0, 0.82),
+        0 0 24px rgba(251, 113, 133, 0.85) !important;
+      transform: scale(1.05);
+    }
+
+    /* Locked Selection for 2-Player Sabay */
+    .pit-sabay-locked {
+      border-color: #34d399 !important;
+      box-shadow:
+        inset 0 6px 14px rgba(0, 0, 0, 0.85),
+        0 0 18px rgba(52, 211, 153, 0.6) !important;
+    }
+
+    /* Burned (Sunog) House Styling */
+    .pit-burned {
+      background: radial-gradient(circle at 50% 50%, #0d0706 0%, #1a110e 75%, #2c1b16 100%) !important;
+      border-color: rgba(239, 68, 68, 0.35) !important;
+      cursor: not-allowed !important;
+      opacity: 0.78;
+    }
+
+    /* Count Badge */
+    .count-badge {
+      position: absolute;
+      z-index: 20;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      line-height: 1;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #3b190b 0%, #1e0b04 100%);
+      border: 1px solid rgba(212, 163, 69, 0.65);
+      color: #fde68a;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+      pointer-events: none;
+    }
+
+    /* Cowrie Shell Drop Pop Animation */
+    @keyframes shellDrop {
+      0% {
+        transform: translate(-50%, -50%) scale(1.55) rotate(var(--rot));
+        opacity: 0.4;
+      }
+      70% {
+        transform: translate(-50%, -50%) scale(0.92) rotate(var(--rot));
+        opacity: 1;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1) rotate(var(--rot));
+        opacity: 1;
+      }
+    }
+
+    .cowrie-shell {
+      position: absolute;
+      transform: translate(-50%, -50%) rotate(var(--rot));
+      pointer-events: none;
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.75));
+      transition: left 0.2s ease, top 0.2s ease;
+    }
+
+    .cowrie-shell.new-drop {
+      animation: shellDrop 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Floating Callout Toast over Board */
+    @keyframes floatCallout {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 10px) scale(0.88);
+      }
+      18% {
+        opacity: 1;
+        transform: translate(-50%, -4px) scale(1.04);
+      }
+      80% {
+        opacity: 1;
+        transform: translate(-50%, -18px) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -28px) scale(0.95);
+      }
+    }
+
+    .floating-callout {
+      position: absolute;
+      z-index: 40;
+      pointer-events: none;
+      white-space: nowrap;
+      animation: floatCallout 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Animated Articulated Hands Overlay */
+    #hands-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 35;
+      overflow: visible;
+    }
+
+    .sungka-hand {
+      position: absolute;
+      width: 112px;
+      height: 144px;
+      margin-left: -56px;
+      margin-top: -66px;
+      pointer-events: none;
+      will-change: left, top, transform, opacity;
+      transition:
+        left var(--move-ms, 240ms) cubic-bezier(0.22, 1, 0.36, 1),
+        top var(--move-ms, 240ms) cubic-bezier(0.22, 1, 0.36, 1),
+        transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 220ms ease;
+      filter: drop-shadow(0 18px 16px rgba(0, 0, 0, 0.68));
+    }
+
+    @media (max-width: 640px) {
+      .sungka-hand {
+        width: 82px;
+        height: 106px;
+        margin-left: -41px;
+        margin-top: -48px;
+      }
+    }
+
+    .sungka-hand .hand-rig {
+      width: 100%;
+      height: 100%;
+      transform-origin: 50% 45%;
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sungka-hand.hand-p2 .hand-rig {
+      transform: rotate(180deg);
+    }
+
+    /* Finger & Thumb Articulation Groups */
+    .sungka-hand .finger-group {
+      transform-origin: 56px 76px;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sungka-hand .thumb-group {
+      transform-origin: 36px 84px;
+      transition: transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Pose: Ready / Hover over pit */
+    .sungka-hand.pose-hover .hand-rig {
+      transform: scale(1.03) translateY(-3px);
+    }
+    .sungka-hand.hand-p2.pose-hover .hand-rig {
+      transform: rotate(180deg) scale(1.03) translateY(-3px);
+    }
+    .sungka-hand.pose-hover .finger-group {
+      transform: scaleY(0.95);
+    }
+
+    /* Pose: Scoop (dips down onto pit & curls fingers inward) */
+    .sungka-hand.pose-scoop .hand-rig {
+      transform: scale(0.89) translateY(8px);
+    }
+    .sungka-hand.hand-p2.pose-scoop .hand-rig {
+      transform: rotate(180deg) scale(0.89) translateY(8px);
+    }
+    .sungka-hand.pose-scoop .finger-group {
+      transform: scaleY(0.74) translateY(6px);
+    }
+    .sungka-hand.pose-scoop .thumb-group {
+      transform: rotate(16deg) translate(3px, -2px);
+    }
+
+    /* Pose: Carry / Sow (cupped palm holding shells above board) */
+    .sungka-hand.pose-sow .hand-rig {
+      transform: scale(1.02) translateY(-6px);
+    }
+    .sungka-hand.hand-p2.pose-sow .hand-rig {
+      transform: rotate(180deg) scale(1.02) translateY(-6px);
+    }
+    .sungka-hand.pose-sow .finger-group {
+      transform: scaleY(0.83) translateY(3px);
+    }
+    .sungka-hand.pose-sow .thumb-group {
+      transform: rotate(10deg) translate(2px, -1px);
+    }
+
+    /* Pose: Flick / Pinch release when dropping a shell */
+    .sungka-hand.pose-flick .hand-rig {
+      transform: scale(0.96) translateY(2px);
+    }
+    .sungka-hand.hand-p2.pose-flick .hand-rig {
+      transform: rotate(180deg) scale(0.96) translateY(2px);
+    }
+    .sungka-hand.pose-flick .thumb-group {
+      transform: rotate(-14deg) translate(-2px, 2px);
+    }
+    .sungka-hand.pose-flick .finger-group {
+      transform: scaleY(0.92);
+    }
+
+    /* Pose: Rest / Retreated to board edge */
+    .sungka-hand.pose-rest {
+      opacity: 0.78;
+    }
+
+    /* QR Code High-Contrast Frame */
+    #qr-code-box img,
+    #qr-code-box canvas {
+      margin: 0 auto;
+      border-radius: 10px;
+      display: block;
+    }
+
+    /* Custom Scrollbar for Modal */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1c0d07;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #6d3014;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between px-3 py-3 sm:px-6 sm:py-5">
+
+  <!-- TOP HEADER & CONTROLS -->
+  <header class="w-full max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-3 mb-3">
+    <!-- Brand / Title -->
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500/30 to-amber-900/50 border border-amber-400/50 flex items-center justify-center shadow-lg">
+        <!-- Stylized Cowrie Emblem -->
+        <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none">
+          <ellipse cx="16" cy="16" rx="9" ry="13" fill="#f7efe0" stroke="#b47b38" stroke-width="1.5"/>
+          <path d="M16 5C14.8 10 17.2 22 16 27" stroke="#3b190b" stroke-width="2" stroke-linecap="round"/>
+          <path d="M12.5 9L14.5 9.5M12 13L14.2 13.2M12 17L14.2 16.8M12.5 21L14.5 20.5M19.5 9L17.5 9.5M20 13L17.8 13.2M20 17L17.8 16.8M19.5 21L17.5 20.5" stroke="#8a5a2b" stroke-width="1.1" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-heritage text-2xl sm:text-3xl font-bold tracking-wider text-amber-200 drop-shadow">
+            SUNGKA
+          </h1>
+          <span id="round-pill" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-950/90 border border-amber-500/40 text-amber-300">
+            Round 1
+          </span>
+        </div>
+        <p class="text-xs text-amber-200/70">Traditional Filipino Count-and-Capture Game</p>
+      </div>
+    </div>
+
+    <!-- Settings Toolbar -->
+    <div class="flex flex-wrap items-center justify-center gap-2">
+      <!-- Prominent QR Multiplayer Launch Button -->
+      <button id="btn-qr-lobby" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-stone-950 font-bold text-xs shadow-lg flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h6v6H3V3zm12 0h6v6h-6V3zM3 15h6v6H3v-6zm13 0h2v2h-2v-2zm3 0h2v5h-2v-5zm-3 3h2v3h-2v-3z"/>
+        </svg>
+        <span id="qr-lobby-btn-text">QR 2P Multiplayer</span>
+      </button>
+
+      <!-- Opponent Mode -->
+      <div class="flex items-center bg-stone-950/80 border border-amber-700/40 rounded-xl p-1 text-xs">
+        <label for="select-mode" class="sr-only">Game Mode</label>
+        <select id="select-mode" class="bg-transparent text-amber-100 font-medium px-2 py-1 rounded-lg focus:outline-none cursor-pointer">
+          <option value="ai-easy" class="bg-stone-900">vs. AI (Easy)</option>
+          <option value="ai-med" selected class="bg-stone-900">vs. AI (Medium)</option>
+          <option value="ai-smart" class="bg-stone-900">vs. AI (Master)</option>
+          <option value="pvp" class="bg-stone-900">2-Player Local</option>
+          <option value="online" class="bg-stone-900">2-Player QR Online</option>
+        </select>
+      </div>
+
+      <!-- Opening Mode (Sabay vs Turn-Based) -->
+      <div class="flex items-center bg-stone-950/80 border border-amber-700/40 rounded-xl p-1 text-xs">
+        <select id="select-opening" title="Opening Mode" class="bg-transparent text-amber-100 font-medium px-2 py-1 rounded-lg focus:outline-none cursor-pointer">
+          <option value="sabay" selected class="bg-stone-900">Opening: Sabay (Simultaneous)</option>
+          <option value="turn" class="bg-stone-900">Opening: Turn-Based</option>
+        </select>
+      </div>
+
+      <!-- Match Length (Multi-Round Sunog vs 1-Round) -->
+      <div class="flex items-center bg-stone-950/80 border border-amber-700/40 rounded-xl p-1 text-xs">
+        <select id="select-match" title="Match Format" class="bg-transparent text-amber-100 font-medium px-2 py-1 rounded-lg focus:outline-none cursor-pointer">
+          <option value="sunog" selected class="bg-stone-900">Match: Multi-Round (Sunog)</option>
+          <option value="single" class="bg-stone-900">Match: Quick 1-Round</option>
+        </select>
+      </div>
+
+      <!-- Speed Selector -->
+      <div class="flex items-center bg-stone-950/80 border border-amber-700/40 rounded-xl p-1 text-xs">
+        <select id="select-speed" title="Animation Speed" class="bg-transparent text-amber-100 font-medium px-2 py-1 rounded-lg focus:outline-none cursor-pointer">
+          <option value="440" class="bg-stone-900">Speed: Slow</option>
+          <option value="270" selected class="bg-stone-900">Speed: Normal</option>
+          <option value="125" class="bg-stone-900">Speed: Fast</option>
+        </select>
+      </div>
+
+      <!-- Animated Hands Toggle -->
+      <button id="btn-hands" title="Toggle Animated Hands" class="px-2.5 py-1.5 rounded-xl bg-amber-950/90 border border-amber-400/50 text-amber-200 hover:border-amber-300 text-xs font-semibold flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11"/>
+        </svg>
+        <span id="hands-toggle-label">Hands: On</span>
+      </button>
+
+      <!-- Sound Toggle -->
+      <button id="btn-sound" title="Toggle Shell Sound Effects" class="p-2 rounded-xl bg-stone-950/80 border border-amber-700/40 text-amber-200 hover:border-amber-400 transition">
+        <svg id="icon-sound-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+        </svg>
+        <svg id="icon-sound-off" class="w-4 h-4 hidden text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+        </svg>
+      </button>
+
+      <!-- How to Play -->
+      <button id="btn-rules" class="px-3 py-1.5 rounded-xl bg-amber-900/50 border border-amber-500/40 text-amber-100 hover:bg-amber-800/60 text-xs font-semibold transition">
+        Rules
+      </button>
+
+      <!-- New Match -->
+      <button id="btn-restart" class="px-3 py-1.5 rounded-xl bg-gradient-to-b from-amber-500 to-amber-600 text-stone-950 hover:from-amber-400 hover:to-amber-500 text-xs font-bold shadow transition">
+        New Game
+      </button>
+    </div>
+  </header>
+
+  <!-- STATUS BANNER & SCORE SUMMARY -->
+  <section class="w-full max-w-5xl mx-auto mb-3 flex flex-col sm:flex-row items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-stone-950/75 border border-amber-600/30 shadow-lg backdrop-blur-sm">
+    <!-- Player 1 Score Pill -->
+    <div id="p1-hud" class="flex items-center gap-2.5 px-3 py-1 rounded-xl border border-amber-400/30 bg-amber-950/40 transition-all">
+      <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
+      <span class="text-xs font-semibold text-amber-200" id="p1-label">Player 1 (You)</span>
+      <span class="text-sm font-bold text-amber-300 tabular-nums" id="p1-score-hud">0</span>
+      <span class="text-[11px] text-amber-200/60 hidden md:inline" id="p1-burned-hud"></span>
+    </div>
+
+    <!-- Live Narrator Banner -->
+    <div class="flex items-center gap-2 text-center">
+      <span id="net-status-pill" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 border border-emerald-400/50 text-emerald-200">
+        <span id="net-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="net-status-text">Connected</span>
+      </span>
+      <span id="hand-indicator" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 border border-amber-400/50 text-amber-200">
+        Hand: <span id="hand-count">0</span>
+      </span>
+      <p id="status-text" class="text-sm sm:text-base font-semibold text-amber-100 tracking-wide">
+        Sabay Opening — Choose any house on your row to start!
+      </p>
+    </div>
+
+    <!-- Player 2 / AI Score Pill -->
+    <div id="p2-hud" class="flex items-center gap-2.5 px-3 py-1 rounded-xl border border-rose-400/25 bg-rose-950/30 transition-all">
+      <span class="text-[11px] text-rose-200/60 hidden md:inline" id="p2-burned-hud"></span>
+      <span class="text-sm font-bold text-rose-300 tabular-nums" id="p2-score-hud">0</span>
+      <span class="text-xs font-semibold text-rose-200" id="p2-label">AI Opponent</span>
+      <span class="w-2.5 h-2.5 rounded-full bg-rose-400 shadow-[0_0_8px_#fb7185]"></span>
+    </div>
+  </section>
+
+  <!-- MAIN SUNGKAHAN BOARD AREA -->
+  <main class="flex-1 flex flex-col items-center justify-center w-full my-auto py-1">
+    <div class="sungkahan-wrapper" id="board-container">
+      <!-- Articulated Animated Hands Overlay Layer -->
+      <div id="hands-layer" aria-hidden="true"></div>
+
+      <!-- Floating Callouts Layer -->
+      <div id="callout-layer" class="absolute inset-0 pointer-events-none z-40 overflow-visible"></div>
+
+      <div class="sungkahan-board">
+        <div class="board-inlay-rim"></div>
+
+        <!-- Top Owner Label -->
+        <div class="flex items-center justify-between px-8 sm:px-20 mb-2 text-[11px] sm:text-xs font-semibold tracking-wider uppercase text-rose-200/80">
+          <span class="flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-amber-400/80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+            </svg>
+            Sows Clockwise (Left to Right)
+          </span>
+          <span id="top-row-owner-tag" class="text-rose-300">Player 2 / AI Houses (Bahay)</span>
+        </div>
+
+        <!-- Core Board Grid: Left Ulo | 2x7 Bahay Grid | Right Ulo -->
+        <div class="grid grid-cols-[64px_1fr_64px] sm:grid-cols-[105px_1fr_105px] md:grid-cols-[126px_1fr_126px] items-center gap-2 sm:gap-4 md:gap-5 relative z-10">
+
+          <!-- LEFT ULO (PLAYER 1 STOREHOUSE) -->
+          <div class="flex flex-col items-center gap-1.5">
+            <span id="left-ulo-label" class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-amber-300/90 text-center leading-tight">
+              P1 Ulo<br/><span class="text-[9px] font-normal text-amber-200/60">(Your Head)</span>
+            </span>
+            <div id="pit-ulo1" data-node="7" class="pit-ulo w-14 h-36 sm:w-24 sm:h-48 md:w-28 md:h-56 flex items-center justify-center">
+              <div class="shells-layer absolute inset-2 overflow-hidden rounded-full"></div>
+              <span id="badge-ulo1" class="count-badge -bottom-2.5 px-2.5 py-1 text-xs sm:text-sm">0</span>
+            </div>
+          </div>
+
+          <!-- CENTER 14 HOUSES (2 ROWS x 7 COLUMNS) -->
+          <div class="flex flex-col gap-3 sm:gap-5 md:gap-6 py-1">
+            <!-- Top Row: Player 2 / AI (t0 .. t6 left-to-right) -->
+            <div id="top-houses-row" class="grid grid-cols-7 gap-1.5 sm:gap-3 md:gap-4">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Decorative Center Carved Divider with Traditional Filipino Okir Diamond Motif -->
+            <div class="flex items-center justify-center gap-2 px-2 opacity-65 pointer-events-none">
+              <div class="h-[1px] flex-1 bg-gradient-to-r from-transparent via-amber-400/50 to-amber-400/20"></div>
+              <svg class="w-36 sm:w-52 h-4 text-amber-400/75" viewBox="0 0 200 16" fill="none">
+                <path d="M10 8H75M125 8H190" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/>
+                <polygon points="100,2 108,8 100,14 92,8" stroke="currentColor" stroke-width="1.3" fill="rgba(212,163,69,0.18)"/>
+                <polygon points="82,4 87,8 82,12 77,8" stroke="currentColor" stroke-width="1.1"/>
+                <polygon points="118,4 123,8 118,12 113,8" stroke="currentColor" stroke-width="1.1"/>
+                <circle cx="100" cy="8" r="1.8" fill="currentColor"/>
+              </svg>
+              <div class="h-[1px] flex-1 bg-gradient-to-l from-transparent via-amber-400/50 to-amber-400/20"></div>
+            </div>
+
+            <!-- Bottom Row: Player 1 (b0 .. b6 left-to-right) -->
+            <div id="bottom-houses-row" class="grid grid-cols-7 gap-1.5 sm:gap-3 md:gap-4">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- RIGHT ULO (PLAYER 2 / AI STOREHOUSE) -->
+          <div class="flex flex-col items-center gap-1.5">
+            <span id="right-ulo-label" class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-rose-300/90 text-center leading-tight">
+              P2 Ulo<br/><span class="text-[9px] font-normal text-rose-200/60">(Opponent)</span>
+            </span>
+            <div id="pit-ulo2" data-node="15" class="pit-ulo w-14 h-36 sm:w-24 sm:h-48 md:w-28 md:h-56 flex items-center justify-center">
+              <div class="shells-layer absolute inset-2 overflow-hidden rounded-full"></div>
+              <span id="badge-ulo2" class="count-badge -bottom-2.5 px-2.5 py-1 text-xs sm:text-sm">0</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Bottom Owner Label -->
+        <div class="flex items-center justify-between px-8 sm:px-20 mt-2 text-[11px] sm:text-xs font-semibold tracking-wider uppercase text-amber-200/80">
+          <span id="bottom-row-owner-tag" class="text-amber-300">Player 1 Houses (Bahay)</span>
+          <span class="flex items-center gap-1.5">
+            Sows Clockwise (Right to Left)
+            <svg class="w-3.5 h-3.5 text-amber-400/80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+          </span>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER LEGEND / QUICK TIPS -->
+  <footer class="w-full max-w-5xl mx-auto mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-amber-200/65 px-2">
+    <div class="flex flex-wrap items-center gap-4">
+      <span class="flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full border border-amber-300 bg-amber-400/30"></span>
+        Playable House (Hover to preview landing)
+      </span>
+      <span class="flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full border border-sky-400 bg-sky-400/30"></span>
+        First-Lap Landing Spot
+      </span>
+      <span class="flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full border border-red-500/70 bg-stone-900"></span>
+        Sunog (Burned House — Skipped)
+      </span>
+    </div>
+    <div>
+      Total Shells in Play: <span id="total-shells-label" class="font-bold text-amber-200">98</span>
+    </div>
+  </footer>
+
+  <!-- ROUND SUMMARY / VICTORY MODAL -->
+  <div id="round-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-gradient-to-b from-[#3d190a] to-[#1f0c04] border-2 border-amber-500/60 p-6 shadow-2xl text-center">
+      <div id="modal-badge" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 border border-amber-400/50 text-amber-300 mb-2">
+        Round Complete
+      </div>
+      <h2 id="modal-title" class="font-heritage text-2xl sm:text-3xl font-bold text-amber-100 mb-2">
+        Round 1 Results
+      </h2>
+      <p id="modal-subtitle" class="text-sm text-amber-200/80 mb-5">
+        Shells are redistributed into houses for the next round.
+      </p>
+
+      <div class="grid grid-cols-2 gap-3 mb-5">
+        <div class="rounded-2xl bg-stone-950/70 border border-amber-500/30 p-3">
+          <div class="text-xs text-amber-300/80 font-semibold" id="modal-p1-name">Player 1</div>
+          <div class="text-3xl font-bold text-amber-300 my-1 tabular-nums" id="modal-p1-shells">49</div>
+          <div class="text-[11px] text-amber-200/70" id="modal-p1-houses">7 Houses Active</div>
+        </div>
+        <div class="rounded-2xl bg-stone-950/70 border border-rose-500/30 p-3">
+          <div class="text-xs text-rose-300/80 font-semibold" id="modal-p2-name">Player 2 / AI</div>
+          <div class="text-3xl font-bold text-rose-300 my-1 tabular-nums" id="modal-p2-shells">49</div>
+          <div class="text-[11px] text-rose-200/70" id="modal-p2-houses">7 Houses Active</div>
+        </div>
+      </div>
+
+      <div id="modal-sunog-note" class="text-xs text-amber-200/85 bg-amber-950/50 border border-amber-500/25 rounded-xl p-3 mb-5">
+        Any house that cannot be filled with 7 shells becomes burned (Sunog) and is skipped next round.
+      </div>
+
+      <button id="modal-action-btn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 font-bold text-sm sm:text-base shadow-lg transition">
+        Start Round 2
+      </button>
+    </div>
+  </div>
+
+  <!-- QR MULTIPLAYER LOBBY MODAL -->
+  <div id="qr-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-3xl bg-gradient-to-b from-[#3d190a] to-[#1a0a04] border-2 border-emerald-500/60 p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-amber-500/25 pb-3 mb-4">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-300">Peer-to-Peer WebRTC</span>
+          <h2 class="font-heritage text-xl sm:text-2xl font-bold text-amber-100">QR Code 2-Player Room</h2>
+        </div>
+        <button id="btn-close-qr" class="p-1.5 rounded-xl bg-stone-900/80 text-amber-200 hover:text-white border border-amber-500/30">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Host / Join Tabs -->
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-stone-950/80 border border-amber-500/25 mb-4">
+        <button id="tab-host-room" class="py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-stone-950 shadow transition">
+          Host Room (Show QR)
+        </button>
+        <button id="tab-join-room" class="py-2 rounded-xl text-xs sm:text-sm font-bold text-amber-200 hover:text-white transition">
+          Scan / Enter Code
+        </button>
+      </div>
+
+      <!-- HOST VIEW -->
+      <div id="qr-host-view" class="space-y-4 text-center">
+        <p class="text-xs sm:text-sm text-amber-100/85">
+          Ask Player 2 to scan this QR code with their phone camera to join your table immediately!
+        </p>
+
+        <div class="inline-block p-3.5 rounded-2xl bg-white shadow-xl border-4 border-amber-300">
+          <div id="qr-code-box" class="w-48 h-48 flex items-center justify-center text-stone-800 text-xs font-semibold">
+            Generating QR...
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-2">
+          <div class="px-4 py-2 rounded-xl bg-stone-950/90 border border-amber-500/40 flex items-center gap-2">
+            <span class="text-xs text-amber-200/70">Room Code:</span>
+            <span id="host-room-code" class="font-mono text-lg font-extrabold tracking-widest text-emerald-300">----</span>
+          </div>
+          <button id="btn-copy-invite" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs shadow transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+            </svg>
+            <span id="copy-invite-label">Copy Invite Link</span>
+          </button>
+        </div>
+
+        <div id="host-wait-banner" class="p-3 rounded-xl bg-emerald-950/50 border border-emerald-500/35 text-xs text-emerald-200 flex items-center justify-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+          <span id="host-status-msg">Waiting for Player 2 to scan QR code...</span>
+        </div>
+
+        <!-- Direct Serverless QR Pair (Fallback when WebSocket signaling is blocked in sandboxed previews) -->
+        <div id="offline-qr-host-box" class="hidden pt-2 border-t border-amber-500/20 space-y-2.5 text-left">
+          <div class="text-[11px] text-amber-200/90 leading-snug">
+            <strong class="text-emerald-300">Direct QR Pairing Active:</strong> Outbound WebSockets are restricted in this preview sandbox. Same-browser tabs connect automatically, or have Player 2 scan the QR above and paste/scan their <strong>Join QR</strong> back below:
+          </div>
+          <div class="flex gap-2">
+            <input id="input-answer-token" type="text" placeholder="Paste Player 2's Join Code..." class="flex-1 px-3 py-2 rounded-xl bg-stone-900 border border-amber-500/40 text-amber-100 font-mono text-xs focus:outline-none focus:border-emerald-400" />
+            <button id="btn-accept-answer" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold text-xs shadow transition">
+              Pair
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- JOIN / SCAN VIEW -->
+      <div id="qr-join-view" class="hidden space-y-4">
+        <div class="p-3.5 rounded-2xl bg-stone-950/75 border border-amber-500/25 space-y-3">
+          <label class="block text-xs font-semibold text-amber-200">Enter 5-Character Room Code</label>
+          <div class="flex gap-2">
+            <input id="input-room-code" type="text" maxlength="8" placeholder="e.g. K7M2P" class="flex-1 px-3.5 py-2.5 rounded-xl bg-stone-900 border border-amber-500/40 text-amber-100 font-mono text-base uppercase tracking-widest focus:outline-none focus:border-emerald-400" />
+            <button id="btn-connect-code" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-bold text-sm shadow transition">
+              Join
+            </button>
+          </div>
+        </div>
+
+        <!-- In-App Camera QR Scanner -->
+        <div class="p-3.5 rounded-2xl bg-stone-950/75 border border-amber-500/25 text-center space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-amber-200">Or Scan Host's QR Code via Camera</span>
+            <button id="btn-toggle-scanner" class="px-3 py-1 rounded-lg bg-amber-900/70 hover:bg-amber-800 border border-amber-400/40 text-amber-100 text-xs font-semibold transition">
+              Start Camera
+            </button>
+          </div>
+          <div id="scanner-viewport" class="hidden relative w-full max-w-xs mx-auto aspect-square rounded-2xl overflow-hidden bg-black border-2 border-emerald-400/60">
+            <video id="qr-video" playsinline class="w-full h-full object-cover"></video>
+            <div class="absolute inset-6 border-2 border-emerald-400/80 rounded-xl pointer-events-none"></div>
+          </div>
+          <canvas id="qr-scan-canvas" class="hidden"></canvas>
+          <p id="join-status-msg" class="text-xs text-amber-200/75">
+            Ready to connect to another device.
+          </p>
+        </div>
+
+        <!-- Direct Serverless Guest Response QR (Shown when WebSocket signaling is restricted) -->
+        <div id="offline-qr-guest-box" class="hidden p-3.5 rounded-2xl bg-emerald-950/40 border border-emerald-500/40 text-center space-y-2">
+          <p class="text-[11px] text-emerald-200">
+            Show this <strong>Join QR</strong> to Player 1 (or copy the response code) to complete the direct link:
+          </p>
+          <div class="inline-block p-2.5 rounded-xl bg-white shadow">
+            <div id="guest-answer-qr" class="w-36 h-36 flex items-center justify-center text-stone-800 text-xs"></div>
+          </div>
+          <div>
+            <button id="btn-copy-answer" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs shadow transition">
+              Copy Response Code
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW TO PLAY RULES MODAL -->
+  <div id="rules-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-3xl bg-gradient-to-b from-[#3a1709] to-[#1a0a04] border-2 border-amber-500/50 p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-amber-500/25 pb-3 mb-4">
+        <h2 class="font-heritage text-xl sm:text-2xl font-bold text-amber-200">How to Play Sungka</h2>
+        <button id="btn-close-rules" class="p-1.5 rounded-xl bg-stone-900/80 text-amber-200 hover:text-white border border-amber-500/30">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-sm text-amber-100/90 leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-stone-950/60 border border-amber-500/20">
+          <h3 class="font-bold text-amber-300 mb-1">1. The Sungkahan Board & Cowrie Shells (Sigay)</h3>
+          <p>The board has <strong>14 small houses (<em>bahay</em>)</strong>—7 on your bottom row and 7 on your opponent's top row—plus <strong>2 large heads (<em>ulo</em>)</strong>. Your storehouse is the <strong>Left Ulo</strong>; your opponent's is the <strong>Right Ulo</strong>. Each house starts with 7 cowrie shells (98 total).</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-stone-950/60 border border-amber-500/20">
+          <h3 class="font-bold text-amber-300 mb-1">2. Sabay (Simultaneous Opening)</h3>
+          <p>In traditional Philippine play, both players choose an opening house on their side and begin sowing <strong>at the exact same time</strong>! You can toggle between <em>Sabay</em> and <em>Turn-Based</em> in the top bar.</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-stone-950/60 border border-amber-500/20">
+          <h3 class="font-bold text-amber-300 mb-1">3. Clockwise Sowing & Relay (Subi)</h3>
+          <p>Scoop all shells from a chosen house and drop 1 shell clockwise into each pit—dropping into <strong>your own Ulo</strong> when passing it, while <strong>skipping your opponent's Ulo</strong>.</p>
+          <ul class="list-disc list-inside mt-1.5 space-y-1 text-amber-100/85">
+            <li><strong>Last shell in your Ulo:</strong> You earn a <strong>Free Turn</strong>! Pick any house on your side.</li>
+            <li><strong>Last shell in ANY occupied house:</strong> <strong>Relay Sow!</strong> Scoop up all shells in that pit and immediately keep sowing clockwise.</li>
+            <li><strong>Last shell in an empty house on YOUR side:</strong> <strong>Capture!</strong> You capture that shell plus all shells in the opponent's house directly opposite, moving them to your Ulo.</li>
+            <li><strong>Last shell in an empty house on OPPONENT'S side:</strong> Your turn ends.</li>
+          </ul>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-stone-950/60 border border-amber-500/20">
+          <h3 class="font-bold text-amber-300 mb-1">4. Sunog (Burning Houses Across Rounds)</h3>
+          <p>When all houses are empty, players refill their 7 houses with 7 shells each from their Ulo. If you don't have enough shells to fill a house with 7, that house is <strong>burned (<em>Sunog</em>)</strong> and skipped for the rest of the match. Play continues until one player has fewer than 7 shells left!</p>
+        </div>
+      </div>
+
+      <div class="mt-5 text-right">
+        <button id="btn-got-it" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-sm transition">
+          Got It, Let's Play!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * SUNGKA ENGINE & INTERACTIVE UI
+     *
+     * Canonical 16-Node Clockwise Ring:
+     *  0: b6 (Bottom Rightmost)
+     *  1: b5
+     *  2: b4
+     *  3: b3
+     *  4: b2
+     *  5: b1
+     *  6: b0 (Bottom Leftmost, closest to Left Ulo)
+     *  7: ulo1 (Player 1 Left Head)
+     *  8: t0 (Top Leftmost)
+     *  9: t1
+     * 10: t2
+     * 11: t3
+     * 12: t4
+     * 13: t5
+     * 14: t6 (Top Rightmost, closest to Right Ulo)
+     * 15: ulo2 (Player 2 / AI Right Head)
+     *
+     * Stepping +1 mod 16 traverses the board strictly clockwise!
+     */
+
+    // =========================================================================
+    // 1. WEB AUDIO API SYNTHESIZER (Tactile Wooden & Cowrie Shell Clack Sounds)
+    // =========================================================================
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playDrop(isUlo = false, pitchShift = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        // Short percussive woody/shell click
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        const baseFreq = isUlo ? 520 : 680 + (Math.random() * 140 - 70) + pitchShift;
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.42, now + 0.055);
+
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.065);
+      }
+
+      playScoop() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        // Multi-shell rattle
+        [0, 0.03, 0.06].forEach((offset, i) => {
+          const now = this.ctx.currentTime + offset;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(750 + i * 110, now);
+          osc.frequency.exponentialRampToValueAtTime(340, now + 0.045);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.055);
+        });
+      }
+
+      playCapture() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        // Warm celebratory brass/marimba chord
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const now = this.ctx.currentTime + idx * 0.055;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        });
+      }
+
+      playFreeTurn() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        [587.33, 880].forEach((freq, idx) => {
+          const now = this.ctx.currentTime + idx * 0.07;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        });
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    // =========================================================================
+    // 2. GAME STATE & CONSTANTS
+    // =========================================================================
+    const ULO1 = 7;
+    const ULO2 = 15;
+    // Bottom houses visually left-to-right are b0..b6 -> canonical nodes [6, 5, 4, 3, 2, 1, 0]
+    const P1_NODES_LR = [6, 5, 4, 3, 2, 1, 0];
+    // Top houses visually left-to-right are t0..t6 -> canonical nodes [8, 9, 10, 11, 12, 13, 14]
+    const P2_NODES_LR = [8, 9, 10, 11, 12, 13, 14];
+
+    // Opposite house mapping across the board
+    const OPPOSITE_NODE = {
+      6: 8,  8: 6,
+      5: 9,  9: 5,
+      4: 10, 10: 4,
+      3: 11, 11: 3,
+      2: 12, 12: 2,
+      1: 13, 13: 1,
+      0: 14, 14: 0
+    };
+
+    const state = {
+      shells: new Array(16).fill(0),
+      burned: new Array(16).fill(false),
+      shellSeeds: Array.from({ length: 16 }, () => []), // Visual positions/rotations for cowrie shells
+      round: 1,
+      phase: 'IDLE', // 'SABAY_PICK', 'SABAY_P2_PICK', 'SOWING', 'TURN_P1', 'TURN_P2', 'ROUND_END', 'GAME_OVER'
+      sabayP1Choice: null,
+      activeNodeP1: null,
+      activeNodeP2: null,
+      handP1: 0,
+      handP2: 0,
+      animToken: 0, // Incremented on reset to cancel any running async loops
+      mode: 'ai-med',
+      openingMode: 'sabay',
+      matchMode: 'sunog',
+      stepDelay: 270,
+      handsEnabled: true,
+      // Online QR Multiplayer State
+      localPlayer: 1, // 1 = Host (canonical P1), 2 = Guest (canonical P2)
+      sabayP2Choice: null,
+      rematchRequestedLocal: false,
+      rematchRequestedRemote: false
+    };
+
+    // =========================================================================
+    // 2B. ARTICULATED SVG HANDS CONTROLLER (Scoop, Carry, Sow, Capture, Hover)
+    // =========================================================================
+    class HandAnimator {
+      constructor() {
+        this.layer = document.getElementById('hands-layer');
+        this.hands = { 1: null, 2: null };
+        this.buildHands();
+      }
+
+      createHandMarkup(player) {
+        // Visual slot: slot 1 is always local bottom player, slot 2 is always top opponent
+        const isBottomSlot = player === 1;
+        const isP1 = isBottomSlot;
+        const gradPrefix = isBottomSlot ? 'p1skin' : 'p2skin';
+        const cuffMain = isBottomSlot ? '#991b1b' : '#1e3a8a';
+        const cuffAccent = isBottomSlot ? '#fbbf24' : '#38bdf8';
+        const cuffTrim = isBottomSlot ? '#fde68a' : '#bae6fd';
+        return `
+          <div class="hand-rig">
+            <svg viewBox="0 0 120 155" class="w-full h-full overflow-visible">
+              <defs>
+                <radialGradient id="${gradPrefix}-palm" cx="46%" cy="42%" r="60%">
+                  <stop offset="0%" stop-color="${isP1 ? '#e6a87c' : '#dfa074'}"/>
+                  <stop offset="65%" stop-color="${isP1 ? '#c67d50' : '#bc7449'}"/>
+                  <stop offset="100%" stop-color="${isP1 ? '#8f4d28' : '#854624'}"/>
+                </radialGradient>
+                <linearGradient id="${gradPrefix}-finger" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="${isP1 ? '#ebb289' : '#e4a980'}"/>
+                  <stop offset="70%" stop-color="${isP1 ? '#c47a4d' : '#ba7146'}"/>
+                  <stop offset="100%" stop-color="${isP1 ? '#8c4924' : '#824220'}"/>
+                </linearGradient>
+                <radialGradient id="${gradPrefix}-cup" cx="50%" cy="48%" r="52%">
+                  <stop offset="0%" stop-color="#4a220e" stop-opacity="0.52"/>
+                  <stop offset="75%" stop-color="#6e3518" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#c67d50" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+
+              <!-- Forearm & Traditional Woven Filipino Inabel/T'nalak Cuff -->
+              <path d="M40 108 L36 154 L84 154 L80 108 Z" fill="url(#${gradPrefix}-palm)" stroke="#6b3417" stroke-width="1.2"/>
+              <path d="M35 126 L85 126 L87 155 L33 155 Z" fill="${cuffMain}" stroke="${cuffTrim}" stroke-width="1.4"/>
+              <!-- Woven Diamond Embroidery Band -->
+              <path d="M35 133 L85 133 M34 148 L86 148" stroke="${cuffAccent}" stroke-width="1.6"/>
+              <polygon points="48,140.5 53,136 58,140.5 53,145" fill="none" stroke="${cuffTrim}" stroke-width="1.3"/>
+              <polygon points="62,140.5 67,136 72,140.5 67,145" fill="none" stroke="${cuffTrim}" stroke-width="1.3"/>
+              <circle cx="60" cy="140.5" r="1.4" fill="${cuffAccent}"/>
+
+              <!-- Four Articulated Fingers (Curved Slightly Inward for Cupping) -->
+              <g class="finger-group">
+                <!-- Pinky -->
+                <rect x="80" y="34" width="12.5" height="44" rx="6.2" transform="rotate(9 86 56)" fill="url(#${gradPrefix}-finger)" stroke="#6b3417" stroke-width="1.1"/>
+                <rect x="83" y="36" width="6.5" height="8" rx="3" transform="rotate(9 86 56)" fill="#f7d7be" opacity="0.72"/>
+                <!-- Ring Finger -->
+                <rect x="67" y="21" width="13.5" height="53" rx="6.7" transform="rotate(3 74 48)" fill="url(#${gradPrefix}-finger)" stroke="#6b3417" stroke-width="1.1"/>
+                <rect x="70.2" y="23.5" width="7" height="9" rx="3.2" transform="rotate(3 74 48)" fill="#f7d7be" opacity="0.75"/>
+                <!-- Middle Finger -->
+                <rect x="52.5" y="16" width="14.5" height="57" rx="7.2" fill="url(#${gradPrefix}-finger)" stroke="#6b3417" stroke-width="1.1"/>
+                <rect x="56" y="18.5" width="7.5" height="9.5" rx="3.4" fill="#f7d7be" opacity="0.78"/>
+                <!-- Index Finger -->
+                <rect x="38.5" y="23" width="14" height="51" rx="7" transform="rotate(-5 45 48)" fill="url(#${gradPrefix}-finger)" stroke="#6b3417" stroke-width="1.1"/>
+                <rect x="41.8" y="25.5" width="7" height="9" rx="3.2" transform="rotate(-5 45 48)" fill="#f7d7be" opacity="0.75"/>
+              </g>
+
+              <!-- Cupped Palm Base -->
+              <path d="M35 64 C33 48, 87 48, 86 64 L84 102 C82 114, 38 114, 36 102 Z" fill="url(#${gradPrefix}-palm)" stroke="#6b3417" stroke-width="1.2"/>
+              <!-- Palm Hollow Shadow & Crease Lines -->
+              <ellipse cx="60" cy="79" rx="20" ry="18" fill="url(#${gradPrefix}-cup)"/>
+              <path d="M44 74 Q60 82 77 72" fill="none" stroke="#783b1b" stroke-width="1.2" opacity="0.48" stroke-linecap="round"/>
+              <path d="M47 86 Q61 92 75 84" fill="none" stroke="#783b1b" stroke-width="1.1" opacity="0.38" stroke-linecap="round"/>
+
+              <!-- Carried Cowrie Shells Cluster inside Cupped Palm -->
+              <g class="carried-shells-group"></g>
+
+              <!-- Opposable Thumb (Pinches/Flicks Shells during Sowing) -->
+              <g class="thumb-group">
+                <path d="M37 89 C23 84, 17 69, 23 57 C27 50, 36 52, 39 61 L44 78 Z" fill="url(#${gradPrefix}-finger)" stroke="#6b3417" stroke-width="1.2"/>
+                <ellipse cx="27" cy="59" rx="3.3" ry="4.6" transform="rotate(-24 27 59)" fill="#f7d7be" opacity="0.74"/>
+              </g>
+            </svg>
+          </div>
+        `;
+      }
+
+      buildHands() {
+        if (!this.layer) return;
+        this.layer.innerHTML = '';
+        [1, 2].forEach((player) => {
+          const el = document.createElement('div');
+          el.className = `sungka-hand hand-p${player} pose-rest`;
+          el.innerHTML = this.createHandMarkup(player);
+          this.layer.appendChild(el);
+          this.hands[player] = el;
+        });
+        this.resetAllToRest(true);
+      }
+
+      setVisibility(visible) {
+        if (!this.layer) return;
+        this.layer.style.display = visible ? 'block' : 'none';
+      }
+
+      getPitCenter(nodeIdx) {
+        const domId = getPitDomId(nodeIdx);
+        const pitEl = document.getElementById(domId);
+        const wrapEl = document.getElementById('board-container');
+        if (!pitEl || !wrapEl) return { x: 50, y: 50 };
+
+        const pitRect = pitEl.getBoundingClientRect();
+        const wrapRect = wrapEl.getBoundingClientRect();
+        return {
+          x: pitRect.left - wrapRect.left + pitRect.width / 2,
+          y: pitRect.top - wrapRect.top + pitRect.height / 2
+        };
+      }
+
+      toVisualSlot(canonicalPlayer) {
+        // When localPlayer === 2 (Guest), canonical Player 2 is at the bottom (slot 1)
+        // and canonical Player 1 (Host) is at the top (slot 2)!
+        if (state.mode === 'online' && state.localPlayer === 2) {
+          return canonicalPlayer === 2 ? 1 : 2;
+        }
+        return canonicalPlayer;
+      }
+
+      moveToNode(player, nodeIdx, moveMs = 220) {
+        const slot = this.toVisualSlot(player);
+        const hand = this.hands[slot];
+        if (!hand) return;
+        const pos = this.getPitCenter(nodeIdx);
+        hand.style.setProperty('--move-ms', `${Math.max(40, moveMs)}ms`);
+        hand.style.left = `${pos.x}px`;
+        hand.style.top = `${pos.y}px`;
+      }
+
+      setPose(player, pose) {
+        const slot = this.toVisualSlot(player);
+        const hand = this.hands[slot];
+        if (!hand) return;
+        hand.classList.remove('pose-rest', 'pose-hover', 'pose-scoop', 'pose-sow', 'pose-flick');
+        hand.classList.add(`pose-${pose}`);
+      }
+
+      setCarriedShells(player, count) {
+        const slot = this.toVisualSlot(player);
+        const hand = this.hands[slot];
+        if (!hand) return;
+        const group = hand.querySelector('.carried-shells-group');
+        if (!group) return;
+
+        if (count <= 0) {
+          group.innerHTML = '';
+          return;
+        }
+
+        // Render up to 16 cowrie shells nestled inside the cupped palm (cx=60, cy=77)
+        const visibleCount = Math.min(count, 16);
+        const goldenAngle = 2.39996323;
+        let svgParts = '';
+
+        for (let i = 0; i < visibleCount; i++) {
+          const r = i === 0 ? 0 : Math.min(13.5, 3.6 + Math.sqrt(i) * 3.1);
+          const a = i * goldenAngle;
+          const cx = 60 + Math.cos(a) * r;
+          const cy = 77 + Math.sin(a) * r * 0.85;
+          const rot = (i * 53) % 360;
+
+          svgParts += `
+            <g transform="translate(${cx.toFixed(1)}, ${cy.toFixed(1)}) rotate(${rot})">
+              <ellipse cx="0" cy="0" rx="4.2" ry="6.2" fill="#fbf3e4" stroke="#7c5226" stroke-width="0.8"/>
+              <path d="M0 -4.2 C-0.5 -1, 0.5 1, 0 4.2" stroke="#2c1306" stroke-width="1.1" stroke-linecap="round"/>
+            </g>
+          `;
+        }
+
+        // Small crisp counter pill on the back of the wrist/hand when carrying >= 2 shells
+        if (count >= 2) {
+          svgParts += `
+            <g transform="translate(60, 102)">
+              <rect x="-12" y="-8" width="24" height="16" rx="8" fill="#1c0a04" stroke="#f4cf76" stroke-width="1.2"/>
+              <text x="0" y="3.5" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="800" font-family="sans-serif">${count}</text>
+            </g>
+          `;
+        }
+
+        group.innerHTML = svgParts;
+      }
+
+      moveToRest(player, instant = false) {
+        const slot = this.toVisualSlot(player);
+        const hand = this.hands[slot];
+        const wrapEl = document.getElementById('board-container');
+        if (!hand || !wrapEl) return;
+
+        const w = wrapEl.offsetWidth || 800;
+        const h = wrapEl.offsetHeight || 360;
+        hand.style.setProperty('--move-ms', instant ? '0ms' : '320ms');
+        hand.style.left = slot === 1 ? `${w * 0.22}px` : `${w * 0.78}px`;
+        hand.style.top = slot === 1 ? `${h + 18}px` : `-18px`;
+        this.setPose(player, 'rest');
+        this.setCarriedShells(player, 0);
+      }
+
+      resetAllToRest(instant = false) {
+        this.moveToRest(1, instant);
+        this.moveToRest(2, instant);
+      }
+    }
+
+    let handAnimator = null;
+
+    // =========================================================================
+    // 2C. PEERJS WEBRTC MULTIPLAYER & QR CODE MANAGER
+    // =========================================================================
+    class QRMultiplayerManager {
+      constructor() {
+        this.peer = null;
+        this.conn = null;
+        this.pc = null; // Direct WebRTC RTCPeerConnection fallback
+        this.dc = null;
+        this.bc = null; // Same-origin BroadcastChannel fallback
+        this.roomCode = '';
+        this.isHost = false;
+        this.connected = false;
+        this.sandboxRestricted = false;
+        this.guestAnswerPayload = '';
+        this.lastHoverSent = 0;
+        this.scannerStream = null;
+        this.scannerRaf = null;
+      }
+
+      generateShortCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 5; i++) {
+          code += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return code;
+      }
+
+      cleanup() {
+        this.stopScanner();
+        if (this.conn) {
+          try { this.conn.close(); } catch (_) {}
+          this.conn = null;
+        }
+        if (this.peer) {
+          try { this.peer.destroy(); } catch (_) {}
+          this.peer = null;
+        }
+        if (this.dc) {
+          try { this.dc.close(); } catch (_) {}
+          this.dc = null;
+        }
+        if (this.pc) {
+          try { this.pc.close(); } catch (_) {}
+          this.pc = null;
+        }
+        if (this.bc) {
+          try { this.bc.close(); } catch (_) {}
+          this.bc = null;
+        }
+        this.connected = false;
+        this.updateNetworkBadge(false, 'Disconnected');
+      }
+
+      updateNetworkBadge(isOnline, label) {
+        const pill = document.getElementById('net-status-pill');
+        const dot = document.getElementById('net-status-dot');
+        const txt = document.getElementById('net-status-text');
+        if (!pill) return;
+
+        if (state.mode !== 'online') {
+          pill.classList.add('hidden');
+          return;
+        }
+        pill.classList.remove('hidden');
+        txt.textContent = label;
+        if (isOnline) {
+          pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 border border-emerald-400/50 text-emerald-200';
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        } else {
+          pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 border border-amber-400/50 text-amber-200';
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+        }
+      }
+
+      getShareUrl(code, extraOffer = '') {
+        const url = new URL(window.location.href);
+        url.searchParams.set('room', code);
+        if (extraOffer) {
+          url.searchParams.set('offer', extraOffer);
+        }
+        return url.toString();
+      }
+
+      renderQR(containerEl, text, size = 184) {
+        if (!containerEl) return;
+        containerEl.innerHTML = '';
+        if (window.QRCode) {
+          new QRCode(containerEl, {
+            text,
+            width: size,
+            height: size,
+            colorDark: '#1c0a04',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.L
+          });
+        } else {
+          containerEl.textContent = text;
+        }
+      }
+
+      setupLocalChannel(code) {
+        if (!('BroadcastChannel' in window)) return;
+        try {
+          this.bc = new BroadcastChannel(`sungka-room-${code}`);
+          this.bc.onmessage = (ev) => {
+            const data = ev.data;
+            if (!data || typeof data !== 'object') return;
+            if (data.type === 'BC_HELLO' && this.isHost && !this.connected) {
+              this.bc.postMessage({ type: 'BC_WELCOME' });
+              this.onTransportReady();
+            } else if (data.type === 'BC_WELCOME' && !this.isHost && !this.connected) {
+              this.onTransportReady();
+            } else {
+              this.handleMessage(data);
+            }
+          };
+          if (!this.isHost) {
+            this.bc.postMessage({ type: 'BC_HELLO' });
+          }
+        } catch (_) {}
+      }
+
+      async createDirectOfferQR() {
+        try {
+          this.pc = new RTCPeerConnection({ iceServers: [] });
+          this.dc = this.pc.createDataChannel('sungka');
+          this.bindDataChannel(this.dc);
+
+          const offer = await this.pc.createOffer();
+          await this.pc.setLocalDescription(offer);
+
+          await new Promise((resolve) => {
+            if (this.pc.iceGatheringState === 'complete') return resolve();
+            const timer = setTimeout(resolve, 900);
+            this.pc.onicegatheringstatechange = () => {
+              if (this.pc.iceGatheringState === 'complete') {
+                clearTimeout(timer);
+                resolve();
+              }
+            };
+          });
+
+          const compact = btoa(JSON.stringify({ s: this.pc.localDescription.sdp }));
+          this.renderQR(
+            document.getElementById('qr-code-box'),
+            this.getShareUrl(this.roomCode, compact),
+            184
+          );
+          document.getElementById('offline-qr-host-box').classList.remove('hidden');
+        } catch (_) {}
+      }
+
+      async acceptDirectAnswer(rawAnswer) {
+        if (!this.pc || !rawAnswer) return;
+        try {
+          let token = rawAnswer.trim();
+          try {
+            const u = new URL(token);
+            if (u.searchParams.get('ans')) token = u.searchParams.get('ans');
+          } catch (_) {}
+          const parsed = JSON.parse(atob(token));
+          await this.pc.setRemoteDescription({ type: 'answer', sdp: parsed.s });
+        } catch (err) {
+          document.getElementById('host-status-msg').textContent = 'Invalid Join QR / response code.';
+        }
+      }
+
+      async handleDirectOfferAsGuest(offerB64) {
+        try {
+          const parsed = JSON.parse(atob(offerB64));
+          this.pc = new RTCPeerConnection({ iceServers: [] });
+          this.pc.ondatachannel = (ev) => {
+            this.dc = ev.channel;
+            this.bindDataChannel(this.dc);
+          };
+          await this.pc.setRemoteDescription({ type: 'offer', sdp: parsed.s });
+          const answer = await this.pc.createAnswer();
+          await this.pc.setLocalDescription(answer);
+
+          await new Promise((resolve) => {
+            if (this.pc.iceGatheringState === 'complete') return resolve();
+            const timer = setTimeout(resolve, 900);
+            this.pc.onicegatheringstatechange = () => {
+              if (this.pc.iceGatheringState === 'complete') {
+                clearTimeout(timer);
+                resolve();
+              }
+            };
+          });
+
+          this.guestAnswerPayload = btoa(JSON.stringify({ s: this.pc.localDescription.sdp }));
+          const guestBox = document.getElementById('offline-qr-guest-box');
+          guestBox.classList.remove('hidden');
+          this.renderQR(document.getElementById('guest-answer-qr'), this.guestAnswerPayload, 144);
+          document.getElementById('join-status-msg').textContent =
+            'Scan or copy the Join QR above back to Player 1 to pair!';
+        } catch (_) {
+          document.getElementById('join-status-msg').textContent =
+            'Could not parse direct QR offer. Open Player 2 in another tab on this browser or check code.';
+        }
+      }
+
+      bindDataChannel(dc) {
+        dc.onopen = () => this.onTransportReady();
+        dc.onmessage = (ev) => {
+          try {
+            this.handleMessage(JSON.parse(ev.data));
+          } catch (_) {}
+        };
+        dc.onclose = () => {
+          this.connected = false;
+          this.updateNetworkBadge(false, 'Opponent Disconnected');
+          setStatus('Opponent disconnected from the room.');
+        };
+      }
+
+      onTransportReady() {
+        if (this.connected) return;
+        this.connected = true;
+        this.stopScanner();
+
+        state.mode = 'online';
+        document.getElementById('select-mode').value = 'online';
+        closeQRModal();
+
+        this.updateNetworkBadge(true, `Room ${this.roomCode} • Live`);
+        document.getElementById('qr-lobby-btn-text').textContent = `Room: ${this.roomCode}`;
+
+        buildBoardDOM();
+        if (handAnimator) handAnimator.resetAllToRest(true);
+
+        if (this.isHost) {
+          startNewMatch();
+          this.send({
+            type: 'SYNC_START',
+            openingMode: state.openingMode,
+            matchMode: state.matchMode,
+            stepDelay: state.stepDelay
+          });
+        } else {
+          setStatus('Connected to Host! Syncing Sungka board...');
+        }
+      }
+
+      activateSandboxFallback(isHostMode, offerB64 = '') {
+        this.sandboxRestricted = true;
+        if (isHostMode) {
+          document.getElementById('host-status-msg').textContent =
+            'Sandbox mode: Open invite link in a 2nd tab OR pair via QR handshake below.';
+          this.updateNetworkBadge(false, `Room ${this.roomCode} • Local/QR Ready`);
+          this.createDirectOfferQR();
+        } else if (offerB64) {
+          this.handleDirectOfferAsGuest(offerB64);
+        } else {
+          document.getElementById('join-status-msg').textContent =
+            'Sandbox mode: Waiting for same-browser host tab or direct QR offer...';
+        }
+      }
+
+      hostRoom() {
+        this.cleanup();
+        this.isHost = true;
+        state.localPlayer = 1;
+        this.roomCode = this.generateShortCode();
+        document.getElementById('offline-qr-host-box').classList.add('hidden');
+
+        const peerId = `sungka-ph-${this.roomCode}`;
+        document.getElementById('host-room-code').textContent = this.roomCode;
+        document.getElementById('host-status-msg').textContent = 'Creating room & QR code...';
+
+        this.renderQR(document.getElementById('qr-code-box'), this.getShareUrl(this.roomCode), 184);
+        this.setupLocalChannel(this.roomCode);
+
+        if (!window.Peer) {
+          this.activateSandboxFallback(true);
+          return;
+        }
+
+        try {
+          this.peer = new Peer(peerId, { debug: 0 });
+        } catch (err) {
+          // Catch synchronous SecurityError when WebSockets are blocked by CSP/sandbox
+          this.activateSandboxFallback(true);
+          return;
+        }
+
+        this.peer.on('open', () => {
+          document.getElementById('host-status-msg').textContent = 'Room ready! Waiting for Player 2 to scan QR...';
+          this.updateNetworkBadge(false, `Room ${this.roomCode} • Waiting`);
+        });
+
+        this.peer.on('connection', (connection) => {
+          if (this.conn && this.connected) {
+            connection.close();
+            return;
+          }
+          this.conn = connection;
+          this.setupConnectionEvents();
+        });
+
+        this.peer.on('error', (err) => {
+          if (err && err.type === 'unavailable-id') {
+            this.hostRoom();
+          } else {
+            this.activateSandboxFallback(true);
+          }
+        });
+      }
+
+      joinRoom(rawCode, offerB64 = '') {
+        const cleanCode = (rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (!cleanCode) {
+          document.getElementById('join-status-msg').textContent = 'Please enter a valid room code.';
+          return;
+        }
+
+        this.cleanup();
+        this.isHost = false;
+        state.localPlayer = 2;
+        this.roomCode = cleanCode;
+        document.getElementById('offline-qr-guest-box').classList.add('hidden');
+
+        document.getElementById('join-status-msg').textContent = `Connecting to room ${cleanCode}...`;
+        this.setupLocalChannel(cleanCode);
+
+        if (!window.Peer) {
+          this.activateSandboxFallback(false, offerB64);
+          return;
+        }
+
+        try {
+          this.peer = new Peer(undefined, { debug: 0 });
+        } catch (err) {
+          this.activateSandboxFallback(false, offerB64);
+          return;
+        }
+
+        this.peer.on('open', () => {
+          const targetId = `sungka-ph-${cleanCode}`;
+          this.conn = this.peer.connect(targetId, { reliable: true });
+          this.setupConnectionEvents();
+        });
+
+        this.peer.on('error', () => {
+          this.activateSandboxFallback(false, offerB64);
+        });
+      }
+
+      setupConnectionEvents() {
+        if (!this.conn) return;
+
+        this.conn.on('open', () => {
+          this.onTransportReady();
+        });
+
+        this.conn.on('data', (msg) => this.handleMessage(msg));
+
+        this.conn.on('close', () => {
+          this.connected = false;
+          this.updateNetworkBadge(false, 'Opponent Disconnected');
+          setStatus('Opponent disconnected from the room.');
+        });
+      }
+
+      send(payload) {
+        if (!this.connected) return;
+        if (this.conn) {
+          try {
+            this.conn.send(payload);
+            return;
+          } catch (_) {}
+        }
+        if (this.dc && this.dc.readyState === 'open') {
+          try {
+            this.dc.send(JSON.stringify(payload));
+            return;
+          } catch (_) {}
+        }
+        if (this.bc) {
+          try {
+            this.bc.postMessage(payload);
+          } catch (_) {}
+        }
+      }
+
+      sendHover(nodeIdx) {
+        if (!this.connected || state.mode !== 'online') return;
+        const now = Date.now();
+        if (nodeIdx !== null && now - this.lastHoverSent < 75) return;
+        this.lastHoverSent = now;
+        this.send({ type: 'HOVER', nodeIdx, player: state.localPlayer });
+      }
+
+      async handleMessage(msg) {
+        if (!msg || typeof msg !== 'object') return;
+
+        switch (msg.type) {
+          case 'SYNC_START': {
+            state.openingMode = msg.openingMode || 'sabay';
+            state.matchMode = msg.matchMode || 'sunog';
+            state.stepDelay = msg.stepDelay || 270;
+            document.getElementById('select-opening').value = state.openingMode;
+            document.getElementById('select-match').value = state.matchMode;
+            document.getElementById('select-speed').value = String(state.stepDelay);
+            startNewMatch();
+            break;
+          }
+
+          case 'HOVER': {
+            if (!handAnimator || !state.handsEnabled || state.phase === 'SOWING') return;
+            const remotePlayer = msg.player;
+            if (msg.nodeIdx === null) {
+              handAnimator.moveToRest(remotePlayer);
+            } else {
+              handAnimator.moveToNode(remotePlayer, msg.nodeIdx, 160);
+              handAnimator.setPose(remotePlayer, 'hover');
+            }
+            break;
+          }
+
+          case 'SABAY_PICK': {
+            if (msg.player === 1) state.sabayP1Choice = msg.nodeIdx;
+            if (msg.player === 2) state.sabayP2Choice = msg.nodeIdx;
+
+            // Check if both players have now locked in their Sabay choice!
+            if (state.sabayP1Choice !== null && state.sabayP2Choice !== null) {
+              const p1Node = state.sabayP1Choice;
+              const p2Node = state.sabayP2Choice;
+              state.sabayP1Choice = null;
+              state.sabayP2Choice = null;
+              await runSabayOpening(p1Node, p2Node);
+            } else {
+              setStatus('Opponent locked in! Choose your opening house to start Sabay!');
+              updatePlayableHighlights();
+            }
+            break;
+          }
+
+          case 'MOVE': {
+            await runSingleTurn(msg.player, msg.nodeIdx);
+            break;
+          }
+
+          case 'REMATCH_REQ': {
+            state.rematchRequestedRemote = true;
+            if (state.rematchRequestedLocal) {
+              state.rematchRequestedLocal = false;
+              state.rematchRequestedRemote = false;
+              const modal = document.getElementById('round-modal');
+              modal.classList.add('hidden');
+              modal.classList.remove('flex');
+              if (msg.isNextRound) {
+                setupNextSunogRound();
+              } else {
+                startNewMatch();
+              }
+            } else {
+              const btn = document.getElementById('modal-action-btn');
+              if (btn) {
+                btn.textContent = msg.isNextRound
+                  ? `Opponent Ready — Start Round ${state.round + 1}!`
+                  : 'Opponent Wants Rematch — Accept!';
+              }
+            }
+            break;
+          }
+        }
+      }
+
+      async startScanner() {
+        const viewport = document.getElementById('scanner-viewport');
+        const video = document.getElementById('qr-video');
+        const canvas = document.getElementById('qr-scan-canvas');
+        const btn = document.getElementById('btn-toggle-scanner');
+        const msgEl = document.getElementById('join-status-msg');
+
+        if (this.scannerStream) {
+          this.stopScanner();
+          return;
+        }
+
+        try {
+          this.scannerStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'environment' }
+          });
+          video.srcObject = this.scannerStream;
+          await video.play();
+          viewport.classList.remove('hidden');
+          btn.textContent = 'Stop Camera';
+          msgEl.textContent = 'Point your camera at Player 1’s QR code...';
+
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          const scanTick = () => {
+            if (!this.scannerStream) return;
+            if (video.readyState === video.HAVE_ENOUGH_DATA) {
+              canvas.width = video.videoWidth;
+              canvas.height = video.videoHeight;
+              ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+              const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+              if (window.jsQR) {
+                const decoded = jsQR(imgData.data, imgData.width, imgData.height);
+                if (decoded && decoded.data) {
+                  let extractedCode = decoded.data;
+                  try {
+                    const parsedUrl = new URL(decoded.data);
+                    const paramCode = parsedUrl.searchParams.get('room');
+                    if (paramCode) extractedCode = paramCode;
+                  } catch (_) {}
+                  document.getElementById('input-room-code').value = extractedCode;
+                  this.stopScanner();
+                  this.joinRoom(extractedCode);
+                  return;
+                }
+              }
+            }
+            this.scannerRaf = requestAnimationFrame(scanTick);
+          };
+          this.scannerRaf = requestAnimationFrame(scanTick);
+        } catch (err) {
+          msgEl.textContent = 'Camera access denied or unavailable. Type the 5-letter code above instead.';
+        }
+      }
+
+      stopScanner() {
+        if (this.scannerRaf) {
+          cancelAnimationFrame(this.scannerRaf);
+          this.scannerRaf = null;
+        }
+        if (this.scannerStream) {
+          this.scannerStream.getTracks().forEach((t) => t.stop());
+          this.scannerStream = null;
+        }
+        const viewport = document.getElementById('scanner-viewport');
+        const btn = document.getElementById('btn-toggle-scanner');
+        if (viewport) viewport.classList.add('hidden');
+        if (btn) btn.textContent = 'Start Camera';
+      }
+    }
+
+    const net = new QRMultiplayerManager();
+
+    // =========================================================================
+    // 3. DOM INITIALIZATION & COWRIE SHELL RENDERER
+    // =========================================================================
+    const topHousesRow = document.getElementById('top-houses-row');
+    const bottomHousesRow = document.getElementById('bottom-houses-row');
+    const statusText = document.getElementById('status-text');
+    const handIndicator = document.getElementById('hand-indicator');
+    const handCountEl = document.getElementById('hand-count');
+    const calloutLayer = document.getElementById('callout-layer');
+
+    function isGuestPerspective() {
+      return state.mode === 'online' && state.localPlayer === 2;
+    }
+
+    function getPitDomId(nodeIdx) {
+      if (nodeIdx === ULO1) return isGuestPerspective() ? 'pit-ulo2' : 'pit-ulo1';
+      if (nodeIdx === ULO2) return isGuestPerspective() ? 'pit-ulo1' : 'pit-ulo2';
+      return `pit-${nodeIdx}`;
+    }
+
+    function getBadgeDomId(nodeIdx) {
+      if (nodeIdx === ULO1) return isGuestPerspective() ? 'badge-ulo2' : 'badge-ulo1';
+      if (nodeIdx === ULO2) return isGuestPerspective() ? 'badge-ulo1' : 'badge-ulo2';
+      return `badge-${nodeIdx}`;
+    }
+
+    function buildBoardDOM() {
+      topHousesRow.innerHTML = '';
+      bottomHousesRow.innerHTML = '';
+
+      // When Guest (Player 2) plays online, flip the board 180 degrees so Player 2's houses
+      // sit along the bottom row and Player 2's Ulo sits on the left!
+      const guestView = isGuestPerspective();
+      const topRowNodes = guestView ? [...P1_NODES_LR].reverse() : P2_NODES_LR;
+      const bottomRowNodes = guestView ? [...P2_NODES_LR].reverse() : P1_NODES_LR;
+
+      const leftUloLabel = document.getElementById('left-ulo-label');
+      const rightUloLabel = document.getElementById('right-ulo-label');
+      if (leftUloLabel && rightUloLabel) {
+        if (guestView) {
+          leftUloLabel.innerHTML = 'P2 Ulo<br/><span class="text-[9px] font-normal text-amber-200/60">(Your Head)</span>';
+          rightUloLabel.innerHTML = 'P1 Ulo<br/><span class="text-[9px] font-normal text-rose-200/60">(Host)</span>';
+        } else {
+          leftUloLabel.innerHTML = 'P1 Ulo<br/><span class="text-[9px] font-normal text-amber-200/60">(Your Head)</span>';
+          rightUloLabel.innerHTML = 'P2 Ulo<br/><span class="text-[9px] font-normal text-rose-200/60">(Opponent)</span>';
+        }
+      }
+
+      // Create Top Row
+      topRowNodes.forEach((nodeIdx) => {
+        const pit = document.createElement('div');
+        pit.id = `pit-${nodeIdx}`;
+        pit.dataset.node = nodeIdx;
+        pit.className = 'pit-bahay flex items-center justify-center';
+        pit.innerHTML = `
+          <div class="shells-layer absolute inset-1.5 overflow-hidden rounded-full"></div>
+          <span id="badge-${nodeIdx}" class="count-badge -top-2.5 px-2 py-0.5 text-[11px] sm:text-xs">7</span>
+          <span id="burn-${nodeIdx}" class="hidden absolute inset-0 flex items-center justify-center text-[10px] font-extrabold uppercase tracking-wider text-red-400/90 bg-black/45 rounded-full">Sunog</span>
+        `;
+        pit.addEventListener('click', () => handlePitClick(nodeIdx));
+        pit.addEventListener('mouseenter', () => handlePitHover(nodeIdx, true));
+        pit.addEventListener('mouseleave', () => handlePitHover(nodeIdx, false));
+        topHousesRow.appendChild(pit);
+      });
+
+      // Create Bottom Row
+      bottomRowNodes.forEach((nodeIdx) => {
+        const pit = document.createElement('div');
+        pit.id = `pit-${nodeIdx}`;
+        pit.dataset.node = nodeIdx;
+        pit.className = 'pit-bahay flex items-center justify-center';
+        pit.innerHTML = `
+          <div class="shells-layer absolute inset-1.5 overflow-hidden rounded-full"></div>
+          <span id="badge-${nodeIdx}" class="count-badge -bottom-2.5 px-2 py-0.5 text-[11px] sm:text-xs">7</span>
+          <span id="burn-${nodeIdx}" class="hidden absolute inset-0 flex items-center justify-center text-[10px] font-extrabold uppercase tracking-wider text-red-400/90 bg-black/45 rounded-full">Sunog</span>
+        `;
+        pit.addEventListener('click', () => handlePitClick(nodeIdx));
+        pit.addEventListener('mouseenter', () => handlePitHover(nodeIdx, true));
+        pit.addEventListener('mouseleave', () => handlePitHover(nodeIdx, false));
+        bottomHousesRow.appendChild(pit);
+      });
+    }
+
+    // Generate deterministic-yet-organic coordinates inside a pit for each shell
+    function createShellSeed(index, isUlo) {
+      if (index === 0) {
+        return { x: 50, y: 50, rot: (Math.random() * 360) | 0 };
+      }
+      // Golden-angle spiral cluster so shells nestle organically without overlapping completely
+      const goldenAngle = 2.39996323;
+      const angle = index * goldenAngle + (Math.random() * 0.35 - 0.17);
+      const maxR = isUlo ? 34 : 30;
+      const radius = Math.min(maxR, 9 + Math.sqrt(index) * (isUlo ? 5.6 : 6.1));
+      const x = 50 + Math.cos(angle) * radius * (isUlo ? 0.72 : 1);
+      const y = 50 + Math.sin(angle) * radius * (isUlo ? 1.15 : 1);
+      const rot = (Math.random() * 360) | 0;
+      return { x, y, rot };
+    }
+
+    function syncShellSeeds(nodeIdx) {
+      const targetCount = Math.min(state.shells[nodeIdx], 24); // Render up to 24 visual shells per pit
+      const isUlo = nodeIdx === ULO1 || nodeIdx === ULO2;
+      const arr = state.shellSeeds[nodeIdx];
+      while (arr.length < targetCount) {
+        arr.push(createShellSeed(arr.length, isUlo));
+      }
+      if (arr.length > targetCount) {
+        arr.length = targetCount;
+      }
+    }
+
+    // SVG markup for a glossy Filipino cowrie shell (Sigay)
+    function getCowrieSVG(isUlo) {
+      const sizeClass = isUlo ? 'w-3.5 h-5 sm:w-4 sm:h-6' : 'w-3 h-4 sm:w-3.5 sm:h-5';
+      return `
+        <svg class="${sizeClass}" viewBox="0 0 24 34" fill="none">
+          <defs>
+            <radialGradient id="cg" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#fffdf8"/>
+              <stop offset="60%" stop-color="#f2e3c6"/>
+              <stop offset="100%" stop-color="#c8a572"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="12" cy="17" rx="9.5" ry="14.5" fill="url(#cg)" stroke="#8c6232" stroke-width="1.2"/>
+          <path d="M12 4.5C10.9 10.5 13.1 23.5 12 29.5" stroke="#2c1306" stroke-width="2.1" stroke-linecap="round"/>
+          <path d="M8.5 9L10.3 9.4M8 13.5L10 13.7M8 18L10 17.8M8.5 22.5L10.3 22.1M15.5 9L13.7 9.4M16 13.5L14 13.7M16 18L14 17.8M15.5 22.5L13.7 22.1" stroke="#7d5327" stroke-width="1.05" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    function renderPit(nodeIdx, animateLastDrop = false) {
+      const pitEl = document.getElementById(getPitDomId(nodeIdx));
+      if (!pitEl) return;
+
+      const badgeEl = document.getElementById(getBadgeDomId(nodeIdx));
+      const count = state.shells[nodeIdx];
+      badgeEl.textContent = count;
+
+      // Burned state
+      const burnOverlay = document.getElementById(`burn-${nodeIdx}`);
+      if (burnOverlay) {
+        if (state.burned[nodeIdx]) {
+          pitEl.classList.add('pit-burned');
+          burnOverlay.classList.remove('hidden');
+        } else {
+          pitEl.classList.remove('pit-burned');
+          burnOverlay.classList.add('hidden');
+        }
+      }
+
+      // Render cowrie shells inside pit
+      syncShellSeeds(nodeIdx);
+      const layer = pitEl.querySelector('.shells-layer');
+      const seeds = state.shellSeeds[nodeIdx];
+      const isUlo = nodeIdx === ULO1 || nodeIdx === ULO2;
+
+      layer.innerHTML = seeds
+        .map((s, idx) => {
+          const isNewest = animateLastDrop && idx === seeds.length - 1;
+          return `<div class="cowrie-shell ${isNewest ? 'new-drop' : ''}" style="left:${s.x}%; top:${s.y}%; --rot:${s.rot}deg;">${getCowrieSVG(isUlo)}</div>`;
+        })
+        .join('');
+    }
+
+    function renderAllPits() {
+      for (let i = 0; i < 16; i++) {
+        renderPit(i, false);
+      }
+      updateHUD();
+      updatePlayableHighlights();
+    }
+
+    function updateHUD() {
+      const p1Score = state.shells[ULO1];
+      const p2Score = state.shells[ULO2];
+      document.getElementById('p1-score-hud').textContent = p1Score;
+      document.getElementById('p2-score-hud').textContent = p2Score;
+
+      const isPvP = state.mode === 'pvp';
+      const isOnline = state.mode === 'online';
+      const guestView = isGuestPerspective();
+
+      document.getElementById('p1-label').textContent = isOnline
+        ? guestView
+          ? 'Player 1 (Host)'
+          : 'Player 1 (You)'
+        : isPvP
+        ? 'Player 1 (Bottom)'
+        : 'Player 1 (You)';
+      document.getElementById('p2-label').textContent = isOnline
+        ? guestView
+          ? 'Player 2 (You)'
+          : 'Player 2 (Guest)'
+        : isPvP
+        ? 'Player 2 (Top)'
+        : `AI (${getAIDifficultyName()})`;
+
+      const bottomTag = document.getElementById('bottom-row-owner-tag');
+      if (isOnline) {
+        document.getElementById('top-row-owner-tag').textContent = guestView
+          ? 'Player 1 (Host) Houses'
+          : 'Player 2 (Guest) Houses';
+        if (bottomTag) {
+          bottomTag.textContent = guestView
+            ? 'Your Houses — Player 2 (Bahay)'
+            : 'Your Houses — Player 1 (Bahay)';
+        }
+      } else {
+        document.getElementById('top-row-owner-tag').textContent = isPvP
+          ? 'Player 2 Houses (Bahay)'
+          : 'AI Opponent Houses (Bahay)';
+        if (bottomTag) {
+          bottomTag.textContent = 'Player 1 Houses (Bahay)';
+        }
+      }
+
+      const p1BurnCount = P1_NODES_LR.filter((n) => state.burned[n]).length;
+      const p2BurnCount = P2_NODES_LR.filter((n) => state.burned[n]).length;
+      document.getElementById('p1-burned-hud').textContent = p1BurnCount > 0 ? `(${p1BurnCount} Sunog)` : '';
+      document.getElementById('p2-burned-hud').textContent = p2BurnCount > 0 ? `(${p2BurnCount} Sunog)` : '';
+
+      const total = state.shells.reduce((a, b) => a + b, 0) + state.handP1 + state.handP2;
+      document.getElementById('total-shells-label').textContent = total;
+      document.getElementById('round-pill').textContent =
+        state.matchMode === 'single' ? 'Single Round' : `Round ${state.round}`;
+
+      // Hand counter pill
+      const totalHand = state.handP1 + state.handP2;
+      if (totalHand > 0) {
+        handIndicator.classList.remove('hidden');
+        handCountEl.textContent =
+          state.handP1 > 0 && state.handP2 > 0
+            ? `P1: ${state.handP1} | P2: ${state.handP2}`
+            : totalHand;
+      } else {
+        handIndicator.classList.add('hidden');
+      }
+    }
+
+    function updatePlayableHighlights() {
+      // Clear all dynamic classes
+      for (let i = 0; i < 16; i++) {
+        const el = document.getElementById(getPitDomId(i));
+        if (!el) continue;
+        el.classList.remove(
+          'pit-playable',
+          'pit-active-p1',
+          'pit-active-p2',
+          'pit-sabay-locked',
+          'pit-preview-target',
+          'pit-preview-step'
+        );
+      }
+
+      if (state.activeNodeP1 !== null) {
+        const el = document.getElementById(getPitDomId(state.activeNodeP1));
+        if (el) el.classList.add('pit-active-p1');
+      }
+      if (state.activeNodeP2 !== null) {
+        const el = document.getElementById(getPitDomId(state.activeNodeP2));
+        if (el) el.classList.add('pit-active-p2');
+      }
+
+      if (state.mode === 'online') {
+        const myNodes = state.localPlayer === 1 ? P1_NODES_LR : P2_NODES_LR;
+        const mySabayChoice = state.localPlayer === 1 ? state.sabayP1Choice : state.sabayP2Choice;
+
+        if (mySabayChoice !== null) {
+          const lockedEl = document.getElementById(getPitDomId(mySabayChoice));
+          if (lockedEl) lockedEl.classList.add('pit-sabay-locked');
+        }
+
+        const canActSabay = state.phase === 'SABAY_PICK' && mySabayChoice === null;
+        const canActTurn =
+          (state.phase === 'TURN_P1' && state.localPlayer === 1) ||
+          (state.phase === 'TURN_P2' && state.localPlayer === 2);
+
+        if (canActSabay || canActTurn) {
+          myNodes.forEach((n) => {
+            if (!state.burned[n] && state.shells[n] > 0) {
+              document.getElementById(getPitDomId(n)).classList.add('pit-playable');
+            }
+          });
+        }
+        return;
+      }
+
+      if (state.phase === 'SABAY_PICK' || state.phase === 'TURN_P1') {
+        P1_NODES_LR.forEach((n) => {
+          if (!state.burned[n] && state.shells[n] > 0) {
+            document.getElementById(getPitDomId(n)).classList.add('pit-playable');
+          }
+        });
+      } else if (state.phase === 'SABAY_P2_PICK' || (state.phase === 'TURN_P2' && state.mode === 'pvp')) {
+        if (state.sabayP1Choice !== null) {
+          document.getElementById(getPitDomId(state.sabayP1Choice)).classList.add('pit-sabay-locked');
+        }
+        P2_NODES_LR.forEach((n) => {
+          if (!state.burned[n] && state.shells[n] > 0) {
+            document.getElementById(getPitDomId(n)).classList.add('pit-playable');
+          }
+        });
+      }
+    }
+
+    function setStatus(msg) {
+      statusText.textContent = msg;
+    }
+
+    // Floating Visual Callout near a pit
+    function spawnCallout(nodeIdx, text, colorClass = 'text-amber-200 border-amber-400/70 bg-stone-950/90') {
+      const pitEl = document.getElementById(getPitDomId(nodeIdx));
+      const wrapperEl = document.getElementById('board-container');
+      if (!pitEl || !wrapperEl) return;
+
+      const pitRect = pitEl.getBoundingClientRect();
+      const wrapRect = wrapperEl.getBoundingClientRect();
+
+      const badge = document.createElement('div');
+      badge.className = `floating-callout px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold border shadow-xl ${colorClass}`;
+      badge.style.left = `${pitRect.left - wrapRect.left + pitRect.width / 2}px`;
+      badge.style.top = `${pitRect.top - wrapRect.top + pitRect.height * 0.25}px`;
+      badge.textContent = text;
+
+      calloutLayer.appendChild(badge);
+      setTimeout(() => badge.remove(), 1500);
+    }
+
+    // =========================================================================
+    // 4. CORE SUNGKA RULES & STEPPING HELPERS
+    // =========================================================================
+    function getNextClockwiseNode(currentNode, player) {
+      let next = (currentNode + 1) % 16;
+      // Skip opponent's Ulo and any burned houses
+      while (
+        (player === 1 && next === ULO2) ||
+        (player === 2 && next === ULO1) ||
+        state.burned[next]
+      ) {
+        next = (next + 1) % 16;
+      }
+      return next;
+    }
+
+    function isOwnHouse(nodeIdx, player) {
+      if (player === 1) return nodeIdx >= 0 && nodeIdx <= 6;
+      return nodeIdx >= 8 && nodeIdx <= 14;
+    }
+
+    function isOpponentHouse(nodeIdx, player) {
+      if (player === 1) return nodeIdx >= 8 && nodeIdx <= 14;
+      return nodeIdx >= 0 && nodeIdx <= 6;
+    }
+
+    function getOwnUlo(player) {
+      return player === 1 ? ULO1 : ULO2;
+    }
+
+    function hasAvailableMoves(player) {
+      const nodes = player === 1 ? P1_NODES_LR : P2_NODES_LR;
+      return nodes.some((n) => !state.burned[n] && state.shells[n] > 0);
+    }
+
+    function areAllHousesEmpty() {
+      for (const n of [...P1_NODES_LR, ...P2_NODES_LR]) {
+        if (!state.burned[n] && state.shells[n] > 0) return false;
+      }
+      return true;
+    }
+
+    // Hover preview of first-lap landing pit
+    function handlePitHover(nodeIdx, isEntering) {
+      for (let i = 0; i < 16; i++) {
+        const el = document.getElementById(getPitDomId(i));
+        if (el) el.classList.remove('pit-preview-target', 'pit-preview-step');
+      }
+
+      if (!isEntering) {
+        if (state.mode === 'online') {
+          net.sendHover(null);
+          if (handAnimator && state.handsEnabled && state.phase !== 'SOWING') {
+            handAnimator.moveToRest(state.localPlayer);
+          }
+          return;
+        }
+        if (handAnimator && state.handsEnabled) {
+          if (state.phase === 'SABAY_PICK' || state.phase === 'TURN_P1') {
+            handAnimator.moveToRest(1);
+          } else if (state.phase === 'SABAY_P2_PICK' || (state.phase === 'TURN_P2' && state.mode === 'pvp')) {
+            handAnimator.moveToRest(2);
+          }
+        }
+        return;
+      }
+
+      let player = null;
+      if (state.mode === 'online') {
+        const mySabayChoice = state.localPlayer === 1 ? state.sabayP1Choice : state.sabayP2Choice;
+        const canActSabay = state.phase === 'SABAY_PICK' && mySabayChoice === null;
+        const canActTurn =
+          (state.phase === 'TURN_P1' && state.localPlayer === 1) ||
+          (state.phase === 'TURN_P2' && state.localPlayer === 2);
+        if ((canActSabay || canActTurn) && isOwnHouse(nodeIdx, state.localPlayer)) {
+          player = state.localPlayer;
+        }
+      } else if ((state.phase === 'SABAY_PICK' || state.phase === 'TURN_P1') && isOwnHouse(nodeIdx, 1)) {
+        player = 1;
+      } else if (
+        (state.phase === 'SABAY_P2_PICK' || (state.phase === 'TURN_P2' && state.mode === 'pvp')) &&
+        isOwnHouse(nodeIdx, 2)
+      ) {
+        player = 2;
+      }
+
+      if (!player || state.burned[nodeIdx] || state.shells[nodeIdx] === 0) return;
+
+      if (state.mode === 'online') {
+        net.sendHover(nodeIdx);
+      }
+
+      // Glide the active player's hand over the hovered pit in a ready-to-scoop pose
+      if (handAnimator && state.handsEnabled) {
+        handAnimator.moveToNode(player, nodeIdx, 180);
+        handAnimator.setPose(player, 'hover');
+      }
+
+      let count = state.shells[nodeIdx];
+      let curr = nodeIdx;
+      for (let step = 0; step < count; step++) {
+        curr = getNextClockwiseNode(curr, player);
+        const el = document.getElementById(getPitDomId(curr));
+        if (el) {
+          if (step === count - 1) {
+            el.classList.add('pit-preview-target');
+          } else {
+            el.classList.add('pit-preview-step');
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. ANIMATED SOWING ENGINE (Single-Player Turn & Simultaneous Sabay)
+    // =========================================================================
+    function sleep(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    /**
+     * Executes a complete relay-sowing turn for `player` starting from `startNode`.
+     * Synchronizes articulated hand scooping, carrying, flick-dropping, and capturing.
+     */
+    async function executePlayerSowing(player, startNode, token, isConcurrent = false) {
+      const pName = player === 1 ? 'Player 1' : state.mode === 'pvp' ? 'Player 2' : 'AI';
+      let currentNode = startNode;
+
+      // 1. Glide hand over starting pit & dip down to scoop
+      if (handAnimator && state.handsEnabled) {
+        handAnimator.moveToNode(player, currentNode, Math.min(220, state.stepDelay * 0.85));
+        handAnimator.setPose(player, 'scoop');
+      }
+      await sleep(Math.min(180, state.stepDelay * 0.65));
+      if (token !== state.animToken) return null;
+
+      let hand = state.shells[currentNode];
+      state.shells[currentNode] = 0;
+
+      if (player === 1) {
+        state.handP1 = hand;
+        state.activeNodeP1 = currentNode;
+      } else {
+        state.handP2 = hand;
+        state.activeNodeP2 = currentNode;
+      }
+
+      if (handAnimator && state.handsEnabled) {
+        handAnimator.setCarriedShells(player, hand);
+        handAnimator.setPose(player, 'sow');
+      }
+
+      sfx.playScoop();
+      renderPit(currentNode, false);
+      updateHUD();
+      updatePlayableHighlights();
+
+      if (!isConcurrent) {
+        setStatus(`${pName} scooped ${hand} shells...`);
+      }
+
+      await sleep(state.stepDelay * 0.65);
+      if (token !== state.animToken) return null;
+
+      while (true) {
+        // Sow current hand clockwise one by one
+        while (hand > 0) {
+          if (token !== state.animToken) return null;
+          currentNode = getNextClockwiseNode(currentNode, player);
+
+          // Glide hand to next clockwise pit
+          if (handAnimator && state.handsEnabled) {
+            handAnimator.moveToNode(player, currentNode, state.stepDelay * 0.65);
+            handAnimator.setPose(player, 'sow');
+          }
+          await sleep(state.stepDelay * 0.55);
+          if (token !== state.animToken) return null;
+
+          // Flick thumb to release 1 cowrie shell into the pit
+          state.shells[currentNode] += 1;
+          hand -= 1;
+
+          if (player === 1) {
+            state.handP1 = hand;
+            state.activeNodeP1 = currentNode;
+          } else {
+            state.handP2 = hand;
+            state.activeNodeP2 = currentNode;
+          }
+
+          if (handAnimator && state.handsEnabled) {
+            handAnimator.setCarriedShells(player, hand);
+            handAnimator.setPose(player, 'flick');
+          }
+
+          sfx.playDrop(currentNode === getOwnUlo(player), (12 - hand) * 8);
+          renderPit(currentNode, true);
+          updateHUD();
+          updatePlayableHighlights();
+
+          await sleep(state.stepDelay * 0.45);
+        }
+
+        if (token !== state.animToken) return null;
+
+        // Evaluate where the final shell landed!
+        const ownUlo = getOwnUlo(player);
+
+        // Case A: Landed in own Ulo -> FREE TURN!
+        if (currentNode === ownUlo) {
+          sfx.playFreeTurn();
+          spawnCallout(
+            ownUlo,
+            `${pName}: Free Turn!`,
+            'text-emerald-200 border-emerald-400 bg-emerald-950/90'
+          );
+          if (player === 1) state.activeNodeP1 = null;
+          else state.activeNodeP2 = null;
+          if (handAnimator && state.handsEnabled) {
+            handAnimator.moveToRest(player);
+          }
+          updatePlayableHighlights();
+          return { outcome: 'FREE_TURN', landingNode: currentNode };
+        }
+
+        // Case B: Landed in a non-empty house (now >= 2) -> RELAY SOW (SUBI)!
+        if (state.shells[currentNode] > 1) {
+          if (handAnimator && state.handsEnabled) {
+            handAnimator.setPose(player, 'scoop');
+          }
+          await sleep(Math.min(160, state.stepDelay * 0.55));
+          if (token !== state.animToken) return null;
+
+          hand = state.shells[currentNode];
+          state.shells[currentNode] = 0;
+
+          if (player === 1) state.handP1 = hand;
+          else state.handP2 = hand;
+
+          if (handAnimator && state.handsEnabled) {
+            handAnimator.setCarriedShells(player, hand);
+            handAnimator.setPose(player, 'sow');
+          }
+
+          sfx.playScoop();
+          spawnCallout(
+            currentNode,
+            `Relay Sow (${hand})!`,
+            'text-sky-200 border-sky-400 bg-sky-950/90'
+          );
+          if (!isConcurrent) {
+            setStatus(`${pName} relay-sowing ${hand} shells...`);
+          }
+          renderPit(currentNode, false);
+          updateHUD();
+          await sleep(state.stepDelay * 0.65);
+          continue;
+        }
+
+        // Case C: Landed in a previously EMPTY house (now has exact count 1)
+        if (isOwnHouse(currentNode, player)) {
+          const oppNode = OPPOSITE_NODE[currentNode];
+          if (!state.burned[oppNode] && state.shells[oppNode] > 0) {
+            // CAPTURE! Hand sweeps across to opponent's pit, scoops shells, sweeps back to own pit, and deposits into Ulo!
+            const capturedFromOpp = state.shells[oppNode];
+            const totalCaptured = capturedFromOpp + 1;
+
+            if (!isConcurrent) {
+              setStatus(`${pName} sweeping capture of ${totalCaptured} shells!`);
+            }
+
+            if (handAnimator && state.handsEnabled) {
+              // Sweep to opponent pit & scoop
+              handAnimator.moveToNode(player, oppNode, Math.max(180, state.stepDelay * 0.75));
+              await sleep(Math.max(170, state.stepDelay * 0.7));
+              if (token !== state.animToken) return null;
+              handAnimator.setPose(player, 'scoop');
+              await sleep(120);
+            }
+
+            state.shells[oppNode] = 0;
+            renderPit(oppNode, false);
+            sfx.playScoop();
+
+            if (handAnimator && state.handsEnabled) {
+              handAnimator.setCarriedShells(player, capturedFromOpp);
+              handAnimator.setPose(player, 'sow');
+              // Sweep to own landing pit & scoop the capturing shell
+              handAnimator.moveToNode(player, currentNode, Math.max(170, state.stepDelay * 0.7));
+              await sleep(Math.max(160, state.stepDelay * 0.65));
+              if (token !== state.animToken) return null;
+              handAnimator.setPose(player, 'scoop');
+              await sleep(100);
+            }
+
+            state.shells[currentNode] = 0;
+            renderPit(currentNode, false);
+
+            if (handAnimator && state.handsEnabled) {
+              handAnimator.setCarriedShells(player, totalCaptured);
+              handAnimator.setPose(player, 'sow');
+              // Carry entire capture haul over to player's own Ulo
+              handAnimator.moveToNode(player, ownUlo, Math.max(220, state.stepDelay * 0.9));
+              await sleep(Math.max(210, state.stepDelay * 0.85));
+              if (token !== state.animToken) return null;
+              handAnimator.setPose(player, 'flick');
+              handAnimator.setCarriedShells(player, 0);
+            }
+
+            state.shells[ownUlo] += totalCaptured;
+
+            sfx.playCapture();
+            spawnCallout(
+              ownUlo,
+              `+${totalCaptured} Capture!`,
+              'text-amber-200 border-amber-300 bg-amber-950/95'
+            );
+            if (!isConcurrent) {
+              setStatus(`${pName} captured ${totalCaptured} shells!`);
+            }
+
+            renderPit(ownUlo, true);
+            updateHUD();
+            await sleep(Math.max(260, state.stepDelay));
+
+            if (player === 1) state.activeNodeP1 = null;
+            else state.activeNodeP2 = null;
+            if (handAnimator && state.handsEnabled) {
+              handAnimator.moveToRest(player);
+            }
+            updatePlayableHighlights();
+            return { outcome: 'CAPTURE', landingNode: currentNode };
+          }
+        }
+
+        // Otherwise: Turn ends cleanly -> retreat hand to board edge
+        if (player === 1) state.activeNodeP1 = null;
+        else state.activeNodeP2 = null;
+        if (handAnimator && state.handsEnabled) {
+          handAnimator.moveToRest(player);
+        }
+        updatePlayableHighlights();
+        return { outcome: 'STOP', landingNode: currentNode };
+      }
+    }
+
+    // =========================================================================
+    // 6. AI DECISION ENGINE (Easy, Medium, Master Lookahead)
+    // =========================================================================
+    function simulateFullTurn(boardShells, burnedFlags, player, startNode) {
+      const shells = [...boardShells];
+      let node = startNode;
+      let hand = shells[node];
+      shells[node] = 0;
+      const ownUlo = player === 1 ? ULO1 : ULO2;
+
+      let safety = 0;
+      while (safety++ < 600) {
+        while (hand > 0) {
+          node = (node + 1) % 16;
+          while (
+            (player === 1 && node === ULO2) ||
+            (player === 2 && node === ULO1) ||
+            burnedFlags[node]
+          ) {
+            node = (node + 1) % 16;
+          }
+          shells[node] += 1;
+          hand -= 1;
+        }
+
+        if (node === ownUlo) {
+          return { shells, outcome: 'FREE_TURN', gained: shells[ownUlo] - boardShells[ownUlo] };
+        }
+
+        if (shells[node] > 1) {
+          hand = shells[node];
+          shells[node] = 0;
+          continue;
+        }
+
+        // Empty house landing
+        if ((player === 2 && node >= 8 && node <= 14) || (player === 1 && node >= 0 && node <= 6)) {
+          const opp = OPPOSITE_NODE[node];
+          if (!burnedFlags[opp] && shells[opp] > 0) {
+            shells[ownUlo] += shells[opp] + 1;
+            shells[opp] = 0;
+            shells[node] = 0;
+            return { shells, outcome: 'CAPTURE', gained: shells[ownUlo] - boardShells[ownUlo] };
+          }
+        }
+
+        return { shells, outcome: 'STOP', gained: shells[ownUlo] - boardShells[ownUlo] };
+      }
+      return { shells, outcome: 'STOP', gained: 0 };
+    }
+
+    function chooseAIMove() {
+      const validMoves = P2_NODES_LR.filter((n) => !state.burned[n] && state.shells[n] > 0);
+      if (validMoves.length === 0) return null;
+
+      if (state.mode === 'ai-easy') {
+        return validMoves[Math.floor(Math.random() * validMoves.length)];
+      }
+
+      // Evaluate each legal move by simulating the entire relay chain
+      let bestMove = validMoves[0];
+      let bestScore = -Infinity;
+
+      for (const move of validMoves) {
+        const sim = simulateFullTurn(state.shells, state.burned, 2, move);
+        let score = sim.gained * 3.0;
+        if (sim.outcome === 'FREE_TURN') score += 6.5;
+        if (sim.outcome === 'CAPTURE') score += 4.0;
+
+        // Master AI also checks how strong Player 1's best counter-move becomes
+        if (state.mode === 'ai-smart') {
+          const p1Moves = P1_NODES_LR.filter((n) => !state.burned[n] && sim.shells[n] > 0);
+          let maxP1Gain = 0;
+          for (const p1m of p1Moves) {
+            const p1Sim = simulateFullTurn(sim.shells, state.burned, 1, p1m);
+            const threat = p1Sim.gained * 2.5 + (p1Sim.outcome === 'FREE_TURN' ? 4 : 0);
+            if (threat > maxP1Gain) maxP1Gain = threat;
+          }
+          score -= maxP1Gain * 0.75;
+        }
+
+        // Slight tie-breaker jitter so AI doesn't play identically every game
+        score += Math.random() * 0.4;
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestMove = move;
+        }
+      }
+
+      return bestMove;
+    }
+
+    // =========================================================================
+    // 7. TURN & ROUND FLOW CONTROLLER
+    // =========================================================================
+    async function handlePitClick(nodeIdx) {
+      // Online QR Multiplayer Click Handling
+      if (state.mode === 'online') {
+        const me = state.localPlayer;
+        if (!isOwnHouse(nodeIdx, me) || state.burned[nodeIdx] || state.shells[nodeIdx] === 0) return;
+
+        if (state.phase === 'SABAY_PICK') {
+          if (me === 1 && state.sabayP1Choice === null) {
+            state.sabayP1Choice = nodeIdx;
+            net.send({ type: 'SABAY_PICK', player: 1, nodeIdx });
+            updatePlayableHighlights();
+            if (state.sabayP2Choice !== null) {
+              const p1Node = state.sabayP1Choice;
+              const p2Node = state.sabayP2Choice;
+              state.sabayP1Choice = null;
+              state.sabayP2Choice = null;
+              await runSabayOpening(p1Node, p2Node);
+            } else {
+              setStatus('Locked in! Waiting for Player 2 to pick...');
+            }
+          } else if (me === 2 && state.sabayP2Choice === null) {
+            state.sabayP2Choice = nodeIdx;
+            net.send({ type: 'SABAY_PICK', player: 2, nodeIdx });
+            updatePlayableHighlights();
+            if (state.sabayP1Choice !== null) {
+              const p1Node = state.sabayP1Choice;
+              const p2Node = state.sabayP2Choice;
+              state.sabayP1Choice = null;
+              state.sabayP2Choice = null;
+              await runSabayOpening(p1Node, p2Node);
+            } else {
+              setStatus('Locked in! Waiting for Player 1 to pick...');
+            }
+          }
+          return;
+        }
+
+        if ((state.phase === 'TURN_P1' && me === 1) || (state.phase === 'TURN_P2' && me === 2)) {
+          net.send({ type: 'MOVE', player: me, nodeIdx });
+          await runSingleTurn(me, nodeIdx);
+        }
+        return;
+      }
+
+      if (state.phase === 'SABAY_PICK') {
+        if (!isOwnHouse(nodeIdx, 1) || state.burned[nodeIdx] || state.shells[nodeIdx] === 0) return;
+
+        if (state.mode === 'pvp') {
+          state.sabayP1Choice = nodeIdx;
+          state.phase = 'SABAY_P2_PICK';
+          setStatus('Player 1 locked in! Player 2: Choose your opening house.');
+          updatePlayableHighlights();
+        } else {
+          // vs AI: launch simultaneous Sabay immediately!
+          const aiMove = chooseAIMove();
+          await runSabayOpening(nodeIdx, aiMove);
+        }
+        return;
+      }
+
+      if (state.phase === 'SABAY_P2_PICK') {
+        if (!isOwnHouse(nodeIdx, 2) || state.burned[nodeIdx] || state.shells[nodeIdx] === 0) return;
+        const p1Move = state.sabayP1Choice;
+        state.sabayP1Choice = null;
+        await runSabayOpening(p1Move, nodeIdx);
+        return;
+      }
+
+      if (state.phase === 'TURN_P1') {
+        if (!isOwnHouse(nodeIdx, 1) || state.burned[nodeIdx] || state.shells[nodeIdx] === 0) return;
+        await runSingleTurn(1, nodeIdx);
+        return;
+      }
+
+      if (state.phase === 'TURN_P2' && state.mode === 'pvp') {
+        if (!isOwnHouse(nodeIdx, 2) || state.burned[nodeIdx] || state.shells[nodeIdx] === 0) return;
+        await runSingleTurn(2, nodeIdx);
+      }
+    }
+
+    async function runSabayOpening(p1Node, p2Node) {
+      const token = ++state.animToken;
+      state.phase = 'SOWING';
+      updatePlayableHighlights();
+      setStatus('Sabay! Both players sowing simultaneously...');
+
+      const [res1, res2] = await Promise.all([
+        executePlayerSowing(1, p1Node, token, true),
+        executePlayerSowing(2, p2Node, token, true)
+      ]);
+
+      if (token !== state.animToken || !res1 || !res2) return;
+
+      if (areAllHousesEmpty()) {
+        await handleRoundEnd();
+        return;
+      }
+
+      // Determine who gets the next turn after Sabay
+      let nextPlayer = 1;
+      if (res1.outcome === 'FREE_TURN' && res2.outcome !== 'FREE_TURN') {
+        nextPlayer = 1;
+      } else if (res2.outcome === 'FREE_TURN' && res1.outcome !== 'FREE_TURN') {
+        nextPlayer = 2;
+      } else {
+        nextPlayer = 1;
+      }
+
+      await advanceTurnTo(nextPlayer);
+    }
+
+    async function runSingleTurn(player, startNode) {
+      const token = ++state.animToken;
+      state.phase = 'SOWING';
+      updatePlayableHighlights();
+
+      const res = await executePlayerSowing(player, startNode, token, false);
+      if (token !== state.animToken || !res) return;
+
+      if (areAllHousesEmpty()) {
+        await handleRoundEnd();
+        return;
+      }
+
+      if (res.outcome === 'FREE_TURN') {
+        if (hasAvailableMoves(player)) {
+          await advanceTurnTo(player, true);
+        } else {
+          // Player has no houses left with shells, pass to opponent
+          await advanceTurnTo(player === 1 ? 2 : 1, false, true);
+        }
+      } else {
+        const nextPlayer = player === 1 ? 2 : 1;
+        await advanceTurnTo(nextPlayer);
+      }
+    }
+
+    async function advanceTurnTo(player, isFreeTurn = false, wasForcedPass = false) {
+      if (areAllHousesEmpty()) {
+        await handleRoundEnd();
+        return;
+      }
+
+      // If target player has no shells on their side, pass automatically to the other player
+      if (!hasAvailableMoves(player)) {
+        const other = player === 1 ? 2 : 1;
+        const pLabel =
+          state.mode === 'online'
+            ? player === state.localPlayer
+              ? 'You have'
+              : 'Opponent has'
+            : player === 1
+            ? 'Player 1 has'
+            : state.mode === 'pvp'
+            ? 'Player 2 has'
+            : 'AI has';
+        setStatus(`${pLabel} no shells left — turn passes!`);
+        await sleep(850);
+        await advanceTurnTo(other, false, true);
+        return;
+      }
+
+      if (state.mode === 'online') {
+        state.phase = player === 1 ? 'TURN_P1' : 'TURN_P2';
+        updatePlayableHighlights();
+        const isMyTurn = player === state.localPlayer;
+        if (isMyTurn) {
+          setStatus(
+            isFreeTurn
+              ? 'Free Turn! Choose another house on your side.'
+              : wasForcedPass
+              ? 'Opponent has no shells — Your Turn!'
+              : 'Your Turn — Choose a house on your row to sow.'
+          );
+        } else {
+          setStatus(
+            isFreeTurn
+              ? 'Opponent earned a Free Turn — waiting for their move...'
+              : 'Opponent’s Turn — waiting for their move...'
+          );
+        }
+        return;
+      }
+
+      if (player === 1) {
+        state.phase = 'TURN_P1';
+        setStatus(
+          isFreeTurn
+            ? 'Free Turn! Choose another house on your side.'
+            : wasForcedPass
+            ? 'Opponent has no shells — Your Turn!'
+            : 'Your Turn — Choose a house to sow.'
+        );
+        updatePlayableHighlights();
+      } else {
+        state.phase = 'TURN_P2';
+        updatePlayableHighlights();
+
+        if (state.mode === 'pvp') {
+          setStatus(
+            isFreeTurn
+              ? 'Player 2 Free Turn! Choose another top house.'
+              : 'Player 2 Turn — Choose a top house to sow.'
+          );
+        } else {
+          setStatus(`AI (${getAIDifficultyName()}) is thinking...`);
+          const token = state.animToken;
+          await sleep(Math.max(450, state.stepDelay * 1.4));
+          if (token !== state.animToken) return;
+          const aiNode = chooseAIMove();
+          if (aiNode !== null) {
+            await runSingleTurn(2, aiNode);
+          }
+        }
+      }
+    }
+
+    async function handleRoundEnd() {
+      const p1Total = state.shells[ULO1];
+      const p2Total = state.shells[ULO2];
+      const modal = document.getElementById('round-modal');
+      const modalBadge = document.getElementById('modal-badge');
+      const modalTitle = document.getElementById('modal-title');
+      const modalSubtitle = document.getElementById('modal-subtitle');
+      const modalP1Name = document.getElementById('modal-p1-name');
+      const modalP2Name = document.getElementById('modal-p2-name');
+      const modalP1Shells = document.getElementById('modal-p1-shells');
+      const modalP2Shells = document.getElementById('modal-p2-shells');
+      const modalP1Houses = document.getElementById('modal-p1-houses');
+      const modalP2Houses = document.getElementById('modal-p2-houses');
+      const modalSunogNote = document.getElementById('modal-sunog-note');
+      const modalBtn = document.getElementById('modal-action-btn');
+
+      const p2Label =
+        state.mode === 'online'
+          ? 'Player 2 (Guest)'
+          : state.mode === 'pvp'
+          ? 'Player 2'
+          : 'AI Opponent';
+      modalP1Name.textContent = state.mode === 'online' ? 'Player 1 (Host)' : 'Player 1';
+      modalP2Name.textContent = p2Label;
+      modalP1Shells.textContent = p1Total;
+      modalP2Shells.textContent = p2Total;
+
+      // Single-Round Match Mode OR Someone has < 7 shells (all 7 houses burned!)
+      const isSingleRound = state.matchMode === 'single';
+      const p1Fillable = Math.min(7, Math.floor(p1Total / 7));
+      const p2Fillable = Math.min(7, Math.floor(p2Total / 7));
+
+      state.rematchRequestedLocal = false;
+      state.rematchRequestedRemote = false;
+
+      if (isSingleRound || p1Fillable === 0 || p2Fillable === 0) {
+        state.phase = 'GAME_OVER';
+        modalBadge.textContent = 'Match Complete';
+
+        if (p1Total > p2Total) {
+          modalTitle.textContent = 'Player 1 Wins!';
+          modalSubtitle.textContent = isSingleRound
+            ? `Victory by ${p1Total - p2Total} shells!`
+            : `${p2Label} has fewer than 7 shells left — all houses burned!`;
+        } else if (p2Total > p1Total) {
+          modalTitle.textContent = `${p2Label} Wins!`;
+          modalSubtitle.textContent = isSingleRound
+            ? `${p2Label} wins by ${p2Total - p1Total} shells!`
+            : `Player 1 has fewer than 7 shells left — all houses burned!`;
+        } else {
+          modalTitle.textContent = 'Draw Match!';
+          modalSubtitle.textContent = 'Both players captured 49 shells each!';
+        }
+
+        modalP1Houses.textContent = isSingleRound ? 'Final Score' : `${p1Fillable} Houses Fillable`;
+        modalP2Houses.textContent = isSingleRound ? 'Final Score' : `${p2Fillable} Houses Fillable`;
+        modalSunogNote.textContent = 'Click below to play a fresh match of Sungka.';
+        modalBtn.textContent = 'Play New Match';
+        modalBtn.onclick = () => {
+          if (state.mode === 'online' && net.connected) {
+            state.rematchRequestedLocal = true;
+            net.send({ type: 'REMATCH_REQ', isNextRound: false });
+            if (state.rematchRequestedRemote) {
+              state.rematchRequestedLocal = false;
+              state.rematchRequestedRemote = false;
+              modal.classList.add('hidden');
+              modal.classList.remove('flex');
+              startNewMatch();
+            } else {
+              modalBtn.textContent = 'Waiting for Opponent...';
+            }
+            return;
+          }
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          startNewMatch();
+        };
+      } else {
+        // Multi-round Sunog transition
+        const p1Burned = 7 - p1Fillable;
+        const p2Burned = 7 - p2Fillable;
+
+        modalBadge.textContent = `End of Round ${state.round}`;
+        modalTitle.textContent =
+          p1Total > p2Total
+            ? 'Player 1 Leads!'
+            : p2Total > p1Total
+            ? `${p2Label} Leads!`
+            : 'Even Split!';
+        modalSubtitle.textContent = 'Refilling houses with 7 shells each for the next round.';
+
+        modalP1Houses.textContent = `${p1Fillable} Active • ${p1Burned} Sunog`;
+        modalP2Houses.textContent = `${p2Fillable} Active • ${p2Burned} Sunog`;
+        modalSunogNote.textContent =
+          p1Burned > 0 || p2Burned > 0
+            ? `Sunog Activated: Unfilled houses are marked burned and will be skipped in Round ${state.round + 1}.`
+            : 'Both players have enough shells to keep all 7 houses active!';
+
+        modalBtn.textContent = `Start Round ${state.round + 1}`;
+        modalBtn.onclick = () => {
+          if (state.mode === 'online' && net.connected) {
+            state.rematchRequestedLocal = true;
+            net.send({ type: 'REMATCH_REQ', isNextRound: true });
+            if (state.rematchRequestedRemote) {
+              state.rematchRequestedLocal = false;
+              state.rematchRequestedRemote = false;
+              modal.classList.add('hidden');
+              modal.classList.remove('flex');
+              setupNextSunogRound();
+            } else {
+              modalBtn.textContent = 'Waiting for Opponent...';
+            }
+            return;
+          }
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          setupNextSunogRound();
+        };
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function setupNextSunogRound() {
+      state.animToken++;
+      state.round += 1;
+
+      const p1Pool = state.shells[ULO1];
+      const p2Pool = state.shells[ULO2];
+
+      state.shells.fill(0);
+      state.burned.fill(false);
+
+      // Refill Player 1 from Left Ulo outward (b0 -> b6, i.e., nodes 6 down to 0)
+      let rem1 = p1Pool;
+      for (const node of P1_NODES_LR) {
+        if (rem1 >= 7) {
+          state.shells[node] = 7;
+          rem1 -= 7;
+        } else {
+          state.burned[node] = true;
+        }
+      }
+      state.shells[ULO1] = rem1; // Leftover (< 7) stays in Ulo1
+
+      // Refill Player 2 from Right Ulo outward (t6 -> t0, i.e., nodes 14 down to 8)
+      let rem2 = p2Pool;
+      for (let i = P2_NODES_LR.length - 1; i >= 0; i--) {
+        const node = P2_NODES_LR[i];
+        if (rem2 >= 7) {
+          state.shells[node] = 7;
+          rem2 -= 7;
+        } else {
+          state.burned[node] = true;
+        }
+      }
+      state.shells[ULO2] = rem2; // Leftover (< 7) stays in Ulo2
+
+      beginRoundPhase();
+    }
+
+    function startNewMatch() {
+      state.animToken++;
+      state.round = 1;
+      state.shells.fill(0);
+      state.burned.fill(false);
+      state.sabayP1Choice = null;
+      state.sabayP2Choice = null;
+      state.activeNodeP1 = null;
+      state.activeNodeP2 = null;
+      state.handP1 = 0;
+      state.handP2 = 0;
+
+      if (handAnimator) {
+        handAnimator.resetAllToRest(false);
+      }
+
+      // 7 shells in each of the 14 houses
+      for (const n of [...P1_NODES_LR, ...P2_NODES_LR]) {
+        state.shells[n] = 7;
+      }
+
+      beginRoundPhase();
+    }
+
+    function beginRoundPhase() {
+      renderAllPits();
+
+      if (state.openingMode === 'sabay') {
+        state.phase = 'SABAY_PICK';
+        state.sabayP1Choice = null;
+        state.sabayP2Choice = null;
+        setStatus(
+          state.mode === 'online'
+            ? 'Online Sabay — Secretly pick any house on your bottom row!'
+            : state.mode === 'pvp'
+            ? 'Sabay Opening — Player 1: Choose your opening house.'
+            : 'Sabay Opening — Choose any active house on your row to start!'
+        );
+      } else {
+        state.phase = 'TURN_P1';
+        setStatus(
+          state.mode === 'online'
+            ? state.localPlayer === 1
+              ? 'Your Turn (Host) — Choose a house on your row to sow.'
+              : 'Waiting for Player 1 (Host) to make the opening move...'
+            : 'Player 1 Turn — Choose a house on your row to sow.'
+        );
+      }
+
+      updatePlayableHighlights();
+    }
+
+    function getAIDifficultyName() {
+      if (state.mode === 'ai-easy') return 'Easy';
+      if (state.mode === 'ai-smart') return 'Master';
+      return 'Medium';
+    }
+
+    // =========================================================================
+    // 9. EVENT LISTENERS FOR TOOLBAR, QR LOBBY & MODALS
+    // =========================================================================
+    const qrModal = document.getElementById('qr-modal');
+    const tabHostRoom = document.getElementById('tab-host-room');
+    const tabJoinRoom = document.getElementById('tab-join-room');
+    const qrHostView = document.getElementById('qr-host-view');
+    const qrJoinView = document.getElementById('qr-join-view');
+
+    function openQRModal(defaultTab = 'host') {
+      qrModal.classList.remove('hidden');
+      qrModal.classList.add('flex');
+      if (defaultTab === 'join') {
+        switchQRTab('join');
+      } else {
+        switchQRTab('host');
+        if (!net.connected && !net.roomCode) {
+          net.hostRoom();
+        }
+      }
+    }
+
+    function closeQRModal() {
+      net.stopScanner();
+      qrModal.classList.add('hidden');
+      qrModal.classList.remove('flex');
+    }
+
+    function switchQRTab(tab) {
+      if (tab === 'host') {
+        tabHostRoom.className = 'py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-stone-950 shadow transition';
+        tabJoinRoom.className = 'py-2 rounded-xl text-xs sm:text-sm font-bold text-amber-200 hover:text-white transition';
+        qrHostView.classList.remove('hidden');
+        qrJoinView.classList.add('hidden');
+        net.stopScanner();
+        if (!net.connected) net.hostRoom();
+      } else {
+        tabJoinRoom.className = 'py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-stone-950 shadow transition';
+        tabHostRoom.className = 'py-2 rounded-xl text-xs sm:text-sm font-bold text-amber-200 hover:text-white transition';
+        qrJoinView.classList.remove('hidden');
+        qrHostView.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('btn-qr-lobby').addEventListener('click', () => openQRModal('host'));
+    document.getElementById('btn-close-qr').addEventListener('click', closeQRModal);
+    tabHostRoom.addEventListener('click', () => switchQRTab('host'));
+    tabJoinRoom.addEventListener('click', () => switchQRTab('join'));
+
+    document.getElementById('btn-copy-invite').addEventListener('click', () => {
+      if (!net.roomCode) return;
+      const shareUrl = net.getShareUrl(net.roomCode);
+      const tempInput = document.createElement('input');
+      tempInput.value = shareUrl;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      const lbl = document.getElementById('copy-invite-label');
+      lbl.textContent = 'Copied Link!';
+      setTimeout(() => (lbl.textContent = 'Copy Invite Link'), 2000);
+    });
+
+    document.getElementById('btn-connect-code').addEventListener('click', () => {
+      const code = document.getElementById('input-room-code').value;
+      net.joinRoom(code);
+    });
+
+    document.getElementById('input-room-code').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        net.joinRoom(e.target.value);
+      }
+    });
+
+    document.getElementById('btn-toggle-scanner').addEventListener('click', () => {
+      net.startScanner();
+    });
+
+    qrModal.addEventListener('click', (e) => {
+      if (e.target === qrModal) closeQRModal();
+    });
+
+    document.getElementById('select-mode').addEventListener('change', (e) => {
+      const nextMode = e.target.value;
+      if (nextMode === 'online') {
+        openQRModal('host');
+        return;
+      }
+      if (state.mode === 'online') {
+        net.cleanup();
+        state.localPlayer = 1;
+        document.getElementById('qr-lobby-btn-text').textContent = 'QR 2P Multiplayer';
+      }
+      state.mode = nextMode;
+      buildBoardDOM();
+      startNewMatch();
+    });
+
+    document.getElementById('select-opening').addEventListener('change', (e) => {
+      state.openingMode = e.target.value;
+      if (state.mode === 'online' && net.connected && net.isHost) {
+        net.send({
+          type: 'SYNC_START',
+          openingMode: state.openingMode,
+          matchMode: state.matchMode,
+          stepDelay: state.stepDelay
+        });
+      }
+      startNewMatch();
+    });
+
+    document.getElementById('select-match').addEventListener('change', (e) => {
+      state.matchMode = e.target.value;
+      if (state.mode === 'online' && net.connected && net.isHost) {
+        net.send({
+          type: 'SYNC_START',
+          openingMode: state.openingMode,
+          matchMode: state.matchMode,
+          stepDelay: state.stepDelay
+        });
+      }
+      startNewMatch();
+    });
+
+    document.getElementById('btn-accept-answer').addEventListener('click', () => {
+      const val = document.getElementById('input-answer-token').value;
+      net.acceptDirectAnswer(val);
+    });
+
+    document.getElementById('btn-copy-answer').addEventListener('click', () => {
+      if (!net.guestAnswerPayload) return;
+      const tempInput = document.createElement('input');
+      tempInput.value = net.guestAnswerPayload;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      const btn = document.getElementById('btn-copy-answer');
+      btn.textContent = 'Copied Response!';
+      setTimeout(() => (btn.textContent = 'Copy Response Code'), 2000);
+    });
+
+    const rulesModal = document.getElementById('rules-modal');
+    document.getElementById('btn-rules').addEventListener('click', () => {
+      rulesModal.classList.remove('hidden');
+      rulesModal.classList.add('flex');
+    });
+    document.getElementById('btn-close-rules').addEventListener('click', () => {
+      rulesModal.classList.add('hidden');
+      rulesModal.classList.remove('flex');
+    });
+    document.getElementById('btn-got-it').addEventListener('click', () => {
+      rulesModal.classList.add('hidden');
+      rulesModal.classList.remove('flex');
+    });
+    rulesModal.addEventListener('click', (e) => {
+      if (e.target === rulesModal) {
+        rulesModal.classList.add('hidden');
+        rulesModal.classList.remove('flex');
+      }
+    });
+
+    // Boot Game on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      buildBoardDOM();
+      handAnimator = new HandAnimator();
+      startNewMatch();
+
+      // Auto-join if opened via scanned QR code (?room=XXXXX)
+      const params = new URLSearchParams(window.location.search);
+      const roomParam = params.get('room');
+      const offerParam = params.get('offer') || '';
+      if (roomParam) {
+        document.getElementById('input-room-code').value = roomParam.toUpperCase();
+        openQRModal('join');
+        net.joinRoom(roomParam, offerParam);
+      }
+    });
+
+    // Guard against uncaught async SecurityErrors from third-party WebSocket attempts in sandboxed frames
+    window.addEventListener('unhandledrejection', (event) => {
+      if (event.reason && (event.reason.name === 'SecurityError' || String(event.reason).includes('WebSocket'))) {
+        event.preventDefault();
+        if (net && !net.sandboxRestricted) {
+          const offerParam = new URLSearchParams(window.location.search).get('offer') || '';
+          net.activateSandboxFallback(net.isHost, offerParam);
+        }
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (handAnimator && state.phase !== 'SOWING') {
+        handAnimator.resetAllToRest(true);
+      }
+    });
+  </script>
+</body>
+</html>
