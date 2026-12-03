@@ -292,9 +292,9 @@
   <!-- Main Centered Diagram Arena -->
   <main class="flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-4 gap-3 sm:gap-5">
 
-    <!-- Top Blue Player Silhouette (Opponent / Bot) -->
-    <div id="p2Figure" class="player-figure inactive flex flex-col items-center gap-1">
-      <svg class="w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 96 86" fill="none">
+    <!-- Top Opponent Silhouette (Blue by default, Red Host when viewing as Blue Guest) -->
+    <div id="topFigure" class="player-figure inactive flex flex-col items-center gap-1">
+      <svg id="topAvatarSvg" class="w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 96 86" fill="none">
         <circle cx="48" cy="23" r="14.5" fill="#2d76d2" />
         <path d="M23 64C23 50.5 34 42 48 42C62 42 73 50.5 73 64C73 68.5 64 72 48 72C32 72 23 68.5 23 64Z" fill="#2d76d2" />
         <g class="raised-hand">
@@ -303,9 +303,9 @@
         </g>
       </svg>
       <div class="flex items-center gap-1.5">
-        <span id="p2NameBadge" class="text-[11px] font-bold uppercase tracking-wider text-[#2d76d2]">Blue Bot</span>
-        <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-blue-50 text-[#2d76d2] border border-blue-200">
-          Bahay: <span id="count-15">0</span>
+        <span id="topNameBadge" class="text-[11px] font-bold uppercase tracking-wider text-[#2d76d2]">Blue Bot</span>
+        <span id="topBahayPill" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-blue-50 text-[#2d76d2] border border-blue-200">
+          Bahay: <span id="topStoreCount">0</span>
         </span>
       </div>
     </div>
@@ -314,41 +314,41 @@
     <div class="w-full max-w-[820px] flex items-center justify-center">
       <div id="boardContainer" class="sungka-board w-full px-5 sm:px-9 py-4 sm:py-6 flex items-center justify-between gap-2.5 sm:gap-4">
 
-        <!-- Left Blue Bahay (Player 2 / Bot Store — index 15) -->
+        <!-- Left Bahay Store (Opponent's Store from current viewer's perspective) -->
         <div class="shrink-0 flex items-center justify-center">
-          <div id="store-15" class="bahay-store w-12 h-28 sm:w-16 sm:h-36 overflow-hidden">
-            <div id="store-shells-15" class="relative w-full h-full pointer-events-none"></div>
+          <div id="leftStoreBox" class="bahay-store w-12 h-28 sm:w-16 sm:h-36 overflow-hidden">
+            <div id="leftStoreShells" class="relative w-full h-full pointer-events-none"></div>
           </div>
         </div>
 
         <!-- Center Two Rows of 7 Circular Pits -->
         <div class="flex-1 flex flex-col justify-center gap-3 sm:gap-4">
-          <!-- Top Row: Blue Player's 7 Pits (indices 14 down to 8, right-to-left) -->
+          <!-- Top Row: Opponent's 7 Pits (right-to-left) -->
           <div id="topRow" class="grid grid-cols-7 gap-2 sm:gap-3.5 place-items-center"></div>
 
-          <!-- Bottom Row: Red Player's 7 Pits (indices 0 up to 6, left-to-right) -->
+          <!-- Bottom Row: Current Viewer's 7 Pits (left-to-right) -->
           <div id="bottomRow" class="grid grid-cols-7 gap-2 sm:gap-3.5 place-items-center"></div>
         </div>
 
-        <!-- Right Red Bahay (Player 1 / Your Store — index 7) -->
+        <!-- Right Bahay Store (Current Viewer's Store on their right) -->
         <div class="shrink-0 flex items-center justify-center">
-          <div id="store-7" class="bahay-store w-12 h-28 sm:w-16 sm:h-36 overflow-hidden">
-            <div id="store-shells-7" class="relative w-full h-full pointer-events-none"></div>
+          <div id="rightStoreBox" class="bahay-store w-12 h-28 sm:w-16 sm:h-36 overflow-hidden">
+            <div id="rightStoreShells" class="relative w-full h-full pointer-events-none"></div>
           </div>
         </div>
 
       </div>
     </div>
 
-    <!-- Bottom Red Player Silhouette (You / Player 1) -->
-    <div id="p1Figure" class="player-figure active-red flex flex-col items-center gap-1">
+    <!-- Bottom Self Silhouette (Red by default, Blue Guest when viewing as Blue Guest) -->
+    <div id="bottomFigure" class="player-figure active-red flex flex-col items-center gap-1">
       <div class="flex items-center gap-1.5">
-        <span id="p1NameBadge" class="text-[11px] font-bold uppercase tracking-wider text-[#e51c23]">You (Red)</span>
-        <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-red-50 text-[#e51c23] border border-red-200">
-          Bahay: <span id="count-7">0</span>
+        <span id="bottomNameBadge" class="text-[11px] font-bold uppercase tracking-wider text-[#e51c23]">You (Red)</span>
+        <span id="bottomBahayPill" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-red-50 text-[#e51c23] border border-red-200">
+          Bahay: <span id="bottomStoreCount">0</span>
         </span>
       </div>
-      <svg class="w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 96 86" fill="none">
+      <svg id="bottomAvatarSvg" class="w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 96 86" fill="none">
         <circle cx="48" cy="23" r="14.5" fill="#e51c23" />
         <path d="M23 64C23 50.5 34 42 48 42C62 42 73 50.5 73 64C73 68.5 64 72 48 72C32 72 23 68.5 23 64Z" fill="#e51c23" />
         <g class="raised-hand">
@@ -578,17 +578,21 @@
 
     const topRowEl = document.getElementById('topRow');
     const bottomRowEl = document.getElementById('bottomRow');
-    const storeRedEl = document.getElementById('store-7');
-    const storeBlueEl = document.getElementById('store-15');
-    const storeShellsRedEl = document.getElementById('store-shells-7');
-    const storeShellsBlueEl = document.getElementById('store-shells-15');
-    const count7El = document.getElementById('count-7');
-    const count15El = document.getElementById('count-15');
+    const rightStoreBox = document.getElementById('rightStoreBox');
+    const leftStoreBox = document.getElementById('leftStoreBox');
+    const rightStoreShells = document.getElementById('rightStoreShells');
+    const leftStoreShells = document.getElementById('leftStoreShells');
+    const bottomStoreCountEl = document.getElementById('bottomStoreCount');
+    const topStoreCountEl = document.getElementById('topStoreCount');
 
-    const p1FigureEl = document.getElementById('p1Figure');
-    const p2FigureEl = document.getElementById('p2Figure');
-    const p1NameBadge = document.getElementById('p1NameBadge');
-    const p2NameBadge = document.getElementById('p2NameBadge');
+    const bottomFigureEl = document.getElementById('bottomFigure');
+    const topFigureEl = document.getElementById('topFigure');
+    const bottomAvatarSvg = document.getElementById('bottomAvatarSvg');
+    const topAvatarSvg = document.getElementById('topAvatarSvg');
+    const bottomNameBadge = document.getElementById('bottomNameBadge');
+    const topNameBadge = document.getElementById('topNameBadge');
+    const bottomBahayPill = document.getElementById('bottomBahayPill');
+    const topBahayPill = document.getElementById('topBahayPill');
     const turnPillEl = document.getElementById('turnPill');
     const turnTextEl = document.getElementById('turnText');
     const handCountEl = document.getElementById('handCount');
@@ -615,18 +619,32 @@
     const joinCodeInput = document.getElementById('joinCodeInput');
     const joinRoomBtn = document.getElementById('joinRoomBtn');
     const joinFeedback = document.getElementById('joinFeedback');
+    const p2NameBadge = topNameBadge;
+
+    // Utility Helpers
+    function seededRand(seed) {
+      const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+      return x - Math.floor(x);
+    }
 
     function sleep(ms) {
       return new Promise((resolve) => setTimeout(resolve, ms));
     }
 
-    function seededRand(seed) {
-      const x = Math.sin(seed * 9301 + 49297) * 233280;
-      return x - Math.floor(x);
-    }
-
     function setLog(msg) {
       if (logTextEl) logTextEl.textContent = msg;
+    }
+
+    function isFlippedPerspective() {
+      return state.mode === 'online' && state.mySeat === 1;
+    }
+
+    function setAvatarColor(svgEl, hex) {
+      if (!svgEl) return;
+      svgEl.querySelectorAll('circle, path').forEach((node) => {
+        if (node.hasAttribute('fill')) node.setAttribute('fill', hex);
+        if (node.hasAttribute('stroke')) node.setAttribute('stroke', hex);
+      });
     }
 
     function restoreDefaultSubtext() {
@@ -634,7 +652,11 @@
         if (!state.guestJoined) {
           setLog(`Room ${state.onlineRoomId}: Waiting for Blue Player to scan QR code...`);
         } else {
-          setLog(state.turn === state.mySeat ? 'Your turn! Pick a pit on your side.' : "Waiting for friend's move...");
+          setLog(
+            state.turn === state.mySeat
+              ? 'Your turn! Click any of your 7 bottom pits to sow toward your Bahay on the right.'
+              : "Waiting for opponent's move..."
+          );
         }
       } else if (state.mode === 'pvp') {
         setLog(state.turn === 0 ? 'Red Player (Bottom) — pick a pit to sow right.' : 'Blue Player (Top) — pick a pit to sow left.');
@@ -670,14 +692,24 @@
     function buildBoardDOM() {
       topRowEl.innerHTML = '';
       bottomRowEl.innerHTML = '';
+      const flipped = isFlippedPerspective();
 
-      // Top row: Blue Player's pits 14 -> 8 (right-to-left)
-      for (let idx = 14; idx >= 8; idx--) {
-        topRowEl.appendChild(createPocketElement(idx));
-      }
-      // Bottom row: Red Player's pits 0 -> 6 (left-to-right)
-      for (let idx = 0; idx <= 6; idx++) {
-        bottomRowEl.appendChild(createPocketElement(idx));
+      if (flipped) {
+        // Blue Guest at bottom: Red Host's pits (6 down to 0) on top row; Blue's pits (8 up to 14) on bottom row
+        for (let idx = 6; idx >= 0; idx--) {
+          topRowEl.appendChild(createPocketElement(idx));
+        }
+        for (let idx = 8; idx <= 14; idx++) {
+          bottomRowEl.appendChild(createPocketElement(idx));
+        }
+      } else {
+        // Standard view: Blue Player's pits (14 down to 8) on top row; Red Player's pits (0 up to 6) on bottom row
+        for (let idx = 14; idx >= 8; idx--) {
+          topRowEl.appendChild(createPocketElement(idx));
+        }
+        for (let idx = 0; idx <= 6; idx++) {
+          bottomRowEl.appendChild(createPocketElement(idx));
+        }
       }
     }
 
@@ -780,14 +812,27 @@
     }
 
     function renderBoard() {
-      // Update stores
-      count7El.textContent = state.board[7];
-      count15El.textContent = state.board[15];
-      renderStoreShells(storeShellsRedEl, state.board[7], 7);
-      renderStoreShells(storeShellsBlueEl, state.board[15], 15);
+      const flipped = isFlippedPerspective();
+      const bottomStoreIdx = flipped ? 15 : 7;
+      const topStoreIdx = flipped ? 7 : 15;
+      const bottomSide = flipped ? 1 : 0;
+      const topSide = flipped ? 0 : 1;
 
-      storeRedEl.classList.toggle('side-active-red', !state.gameOver && state.turn === 0);
-      storeBlueEl.classList.toggle('side-active-blue', !state.gameOver && state.turn === 1);
+      // Update stores based on viewer's orientation (viewer's store is always on the right)
+      bottomStoreCountEl.textContent = state.board[bottomStoreIdx];
+      topStoreCountEl.textContent = state.board[topStoreIdx];
+      renderStoreShells(rightStoreShells, state.board[bottomStoreIdx], bottomStoreIdx);
+      renderStoreShells(leftStoreShells, state.board[topStoreIdx], topStoreIdx);
+
+      rightStoreBox.classList.remove('side-active-red', 'side-active-blue');
+      leftStoreBox.classList.remove('side-active-red', 'side-active-blue');
+      if (!state.gameOver) {
+        if (state.turn === bottomSide) {
+          rightStoreBox.classList.add(bottomSide === 0 ? 'side-active-red' : 'side-active-blue');
+        } else {
+          leftStoreBox.classList.add(topSide === 0 ? 'side-active-red' : 'side-active-blue');
+        }
+      }
 
       // Update 14 circular pits
       for (let i = 0; i < 15; i++) {
@@ -820,29 +865,53 @@
         }
       }
 
-      // Update silhouettes & turn pill
+      // Update silhouettes, colors, labels & turn pill
       handCountEl.textContent = state.hand;
       ruleBadge.textContent = state.ruleset === 'classic' ? 'Classic Relay' : 'Modern 1-Handful';
 
-      if (state.mode === 'online') {
-        p1NameBadge.textContent = state.mySeat === 0 ? 'You (Red)' : 'Host (Red)';
-        p2NameBadge.textContent = state.mySeat === 1 ? 'You (Blue)' : state.guestJoined ? 'Friend (Blue)' : 'Waiting...';
-      } else if (state.mode === 'pvp') {
-        p1NameBadge.textContent = 'Player 1 (Red)';
-        p2NameBadge.textContent = 'Player 2 (Blue)';
+      if (flipped) {
+        // Blue Guest at bottom, Red Host at top
+        setAvatarColor(bottomAvatarSvg, '#2d76d2');
+        setAvatarColor(topAvatarSvg, '#e51c23');
+        bottomNameBadge.textContent = 'You (Blue)';
+        bottomNameBadge.className = 'text-[11px] font-bold uppercase tracking-wider text-[#2d76d2]';
+        bottomBahayPill.className = 'text-xs font-extrabold px-2 py-0.5 rounded-full bg-blue-50 text-[#2d76d2] border border-blue-200';
+
+        topNameBadge.textContent = 'Host (Red)';
+        topNameBadge.className = 'text-[11px] font-bold uppercase tracking-wider text-[#e51c23]';
+        topBahayPill.className = 'text-xs font-extrabold px-2 py-0.5 rounded-full bg-red-50 text-[#e51c23] border border-red-200';
       } else {
-        p1NameBadge.textContent = 'You (Red)';
-        p2NameBadge.textContent = 'Blue Bot';
+        // Red at bottom, Blue at top
+        setAvatarColor(bottomAvatarSvg, '#e51c23');
+        setAvatarColor(topAvatarSvg, '#2d76d2');
+        bottomNameBadge.className = state.mode === 'pvp' ? 'Player 1 (Red)' : 'You (Red)';
+        bottomNameBadge.className = 'text-[11px] font-bold uppercase tracking-wider text-[#e51c23]';
+        bottomBahayPill.className = 'text-xs font-extrabold px-2 py-0.5 rounded-full bg-red-50 text-[#e51c23] border border-red-200';
+
+        if (state.mode === 'online') {
+          topNameBadge.textContent = state.guestJoined ? 'Friend (Blue)' : 'Waiting...';
+        } else if (state.mode === 'pvp') {
+          topNameBadge.textContent = 'Player 2 (Blue)';
+        } else {
+          topNameBadge.textContent = 'Blue Bot';
+        }
+        topNameBadge.className = 'text-[11px] font-bold uppercase tracking-wider text-[#2d76d2]';
+        topBahayPill.className = 'text-xs font-extrabold px-2 py-0.5 rounded-full bg-blue-50 text-[#2d76d2] border border-blue-200';
+      }
+
+      const isBottomTurn = state.turn === bottomSide;
+      if (isBottomTurn) {
+        bottomFigureEl.className = `player-figure ${bottomSide === 0 ? 'active-red' : 'active-blue'} flex flex-col items-center gap-1`;
+        topFigureEl.className = 'player-figure inactive flex flex-col items-center gap-1';
+      } else {
+        bottomFigureEl.className = 'player-figure inactive flex flex-col items-center gap-1';
+        topFigureEl.className = `player-figure ${topSide === 0 ? 'active-red' : 'active-blue'} flex flex-col items-center gap-1`;
       }
 
       if (state.turn === 0) {
-        p1FigureEl.className = 'player-figure active-red flex flex-col items-center gap-1';
-        p2FigureEl.className = 'player-figure inactive flex flex-col items-center gap-1';
         turnPillEl.className = 'px-5 py-1.5 rounded-full border-2 border-[#e51c23] bg-red-50 text-[#e51c23] text-xs font-extrabold tracking-wider uppercase flex items-center gap-2.5 shadow-xs transition-all';
         turnTextEl.textContent = state.mode === 'online' && state.mySeat !== 0 ? "HOST'S TURN (RED)" : 'YOUR TURN (RED)';
       } else {
-        p1FigureEl.className = 'player-figure inactive flex flex-col items-center gap-1';
-        p2FigureEl.className = 'player-figure active-blue flex flex-col items-center gap-1';
         turnPillEl.className = 'px-5 py-1.5 rounded-full border-2 border-[#2d76d2] bg-blue-50 text-[#2d76d2] text-xs font-extrabold tracking-wider uppercase flex items-center gap-2.5 shadow-xs transition-all';
         if (state.mode === 'online') {
           turnTextEl.textContent = state.mySeat === 1 ? 'YOUR TURN (BLUE)' : "FRIEND'S TURN (BLUE)";
@@ -864,8 +933,14 @@
     function previewSowingPath(startIndex) {
       clearPreviewHighlights();
       if (state.sowing || state.gameOver) return;
-      if (state.turn === 0 && (startIndex < 0 || startIndex > 6)) return;
-      if (state.turn === 1 && (startIndex < 8 || startIndex > 14 || state.mode !== 'pvp')) return;
+      if (state.mode === 'online') {
+        if (!state.guestJoined || state.turn !== state.mySeat) return;
+        if (state.mySeat === 0 && (startIndex < 0 || startIndex > 6)) return;
+        if (state.mySeat === 1 && (startIndex < 8 || startIndex > 14)) return;
+      } else {
+        if (state.turn === 0 && (startIndex < 0 || startIndex > 6)) return;
+        if (state.turn === 1 && (startIndex < 8 || startIndex > 14 || state.mode !== 'pvp')) return;
+      }
 
       const count = state.board[startIndex];
       if (count <= 0) return;
@@ -875,7 +950,7 @@
       for (let s = 0; s < count; s++) {
         pos = (pos + 1) % 16;
         if (pos === oppStore) pos = (pos + 1) % 16;
-        const targetEl = pos === 7 ? storeRedEl : pos === 15 ? storeBlueEl : document.getElementById(`pit-${pos}`);
+        const targetEl = getPocketElement(pos);
         if (targetEl) {
           targetEl.classList.add(s === count - 1 ? 'sow-land' : 'sow-step');
         }
@@ -912,8 +987,9 @@
     }
 
     function getPocketElement(idx) {
-      if (idx === 7) return storeRedEl;
-      if (idx === 15) return storeBlueEl;
+      const flipped = isFlippedPerspective();
+      if (idx === 7) return flipped ? leftStoreBox : rightStoreBox;
+      if (idx === 15) return flipped ? rightStoreBox : leftStoreBox;
       return document.getElementById(`pit-${idx}`);
     }
 
@@ -1098,8 +1174,10 @@
       state.gameOver = false;
       if (!preserveOnline && state.mode !== 'online') {
         state.onlineRoomId = null;
+        state.mySeat = 0;
         state.guestJoined = false;
       }
+      buildBoardDOM();
       renderBoard();
       restoreDefaultSubtext();
     }
@@ -1374,7 +1452,7 @@
         inviteModal.classList.remove('flex');
         initGame(true);
         broadcastLocalRoom({ type: 'join' });
-        setLog(`Connected to Room ${code} as Blue (Guest)!`);
+        setLog(`Connected to Room ${code} as Blue Player (Bottom)!`);
         return;
       }
 
@@ -1406,7 +1484,7 @@
         inviteModal.classList.remove('flex');
         initGame(true);
         subscribeToRoom(code);
-        setLog(`Connected to Room ${code} as ${state.mySeat === 0 ? 'Red (Host)' : 'Blue (Guest)'}!`);
+        setLog(`Connected to Room ${code} as ${state.mySeat === 0 ? 'Red Host (Bottom)' : 'Blue Player (Bottom)'}!`);
       } catch (err) {
         console.error('Error joining room:', err);
         joinFeedback.textContent = 'Could not join room. Please try again.';
@@ -1421,6 +1499,7 @@
         openInviteModal();
       } else {
         state.onlineRoomId = null;
+        state.mySeat = 0;
         state.guestJoined = false;
         initGame(false);
       }
