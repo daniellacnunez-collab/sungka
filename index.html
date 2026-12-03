@@ -6,6 +6,7 @@
   <title>Sungka — Traditional Mancala Game</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     * {
@@ -480,6 +481,8 @@
     let currentUser = null;
     let fsOps = null;
     let localChannel = null;
+    let peerInstance = null;
+    let peerConn = null;
 
     // Web Audio Sound Synthesizer
     const SoundEngine = {
@@ -1225,7 +1228,7 @@
 
       try {
         if (typeof __firebase_config === 'undefined') {
-          checkRoomUrlParam();
+          await checkRoomUrlParam();
           return;
         }
         const [appMod, authMod, fsMod] = await Promise.all([
@@ -1248,10 +1251,49 @@
           currentUser = cred.user;
         }
       } catch (err) {
-        console.warn('Cloud sync unavailable, using local/offline mode:', err);
+        console.warn('Cloud sync unavailable, using PeerJS/local sync:', err);
       }
 
       await checkRoomUrlParam();
+    }
+
+    function setupPeerConnection(conn) {
+      peerConn = conn;
+      conn.on('data', (msg) => {
+        handleLocalRoomMessage(msg);
+      });
+      conn.on('open', () => {
+        if (state.mySeat === 1 && state.onlineRoomId) {
+          conn.send({ type: 'join', roomId: state.onlineRoomId });
+        }
+      });
+    }
+
+    function initPeerHost(code) {
+      if (typeof Peer === 'undefined') return;
+      try {
+        if (peerInstance) peerInstance.destroy();
+        peerInstance = new Peer(`sungka-host-${code}`);
+        peerInstance.on('connection', (conn) => {
+          setupPeerConnection(conn);
+        });
+      } catch (e) {
+        console.warn('PeerJS host init skipped:', e);
+      }
+    }
+
+    function initPeerGuest(code) {
+      if (typeof Peer === 'undefined') return;
+      try {
+        if (peerInstance) peerInstance.destroy();
+        peerInstance = new Peer();
+        peerInstance.on('open', () => {
+          const conn = peerInstance.connect(`sungka-host-${code}`, { reliable: true });
+          setupPeerConnection(conn);
+        });
+      } catch (e) {
+        console.warn('PeerJS guest init skipped:', e);
+      }
     }
 
     async function checkRoomUrlParam() {
@@ -1263,32 +1305,40 @@
     }
 
     function broadcastLocalRoom(payload) {
-      if (localChannel && state.onlineRoomId) {
-        localChannel.postMessage({ roomId: state.onlineRoomId, ...payload });
+      if (!state.onlineRoomId) return;
+      const packet = { roomId: state.onlineRoomId, ...payload };
+      if (localChannel) {
+        localChannel.postMessage(packet);
+      }
+      if (peerConn && peerConn.open) {
+        peerConn.send(packet);
       }
     }
 
     async function handleLocalRoomMessage(msg) {
       if (!msg || !state.onlineRoomId || msg.roomId !== state.onlineRoomId) return;
-      if (msg.type === 'join' && state.mySeat === 0 && !state.guestJoined) {
+      if (msg.type === 'join' && state.mySeat === 0) {
         state.guestJoined = true;
-        p2NameBadge.textContent = 'Friend (Blue)';
+        topNameBadge.textContent = 'Friend (Blue)';
         inviteStatusBadge.className = 'mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-700';
         inviteStatusText.textContent = 'Friend joined! Game is live';
         setLog('Friend joined via QR code! Live 2-player match started.');
         restoreDefaultSubtext();
         renderBoard();
-        broadcastLocalRoom({ type: 'welcome', ruleset: state.ruleset });
+        broadcastLocalRoom({ type: 'welcome', ruleset: state.ruleset, board: state.board, turn: state.turn });
         setTimeout(() => {
           inviteModal.classList.add('hidden');
           inviteModal.classList.remove('flex');
-        }, 900);
+        }, 800);
       } else if (msg.type === 'welcome' && state.mySeat === 1) {
         state.guestJoined = true;
         if (msg.ruleset && msg.ruleset !== state.ruleset) {
           state.ruleset = msg.ruleset;
           rulesSelect.value = msg.ruleset;
-          initGame(true);
+        }
+        if (Array.isArray(msg.board)) {
+          state.board = [...msg.board];
+          state.turn = typeof msg.turn === 'number' ? msg.turn : 0;
         }
         restoreDefaultSubtext();
         renderBoard();
@@ -1356,7 +1406,7 @@
 
           if (data.guestId && !state.guestJoined) {
             state.guestJoined = true;
-            p2NameBadge.textContent = state.mySeat === 1 ? 'You (Blue)' : 'Friend (Blue)';
+            topNameBadge.textContent = state.mySeat === 1 ? 'Host (Red)' : 'Friend (Blue)';
             inviteStatusBadge.className = 'mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-700';
             inviteStatusText.textContent = 'Friend joined! Game is live';
             setLog('Friend joined via QR code! Live 2-player match started.');
@@ -1420,6 +1470,8 @@
             createdAt: Date.now()
           });
           subscribeToRoom(newCode);
+        } else {
+          initPeerHost(newCode);
         }
       }
 
@@ -1451,6 +1503,7 @@
         inviteModal.classList.add('hidden');
         inviteModal.classList.remove('flex');
         initGame(true);
+        initPeerGuest(code);
         broadcastLocalRoom({ type: 'join' });
         setLog(`Connected to Room ${code} as Blue Player (Bottom)!`);
         return;
